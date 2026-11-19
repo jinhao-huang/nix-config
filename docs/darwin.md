@@ -143,7 +143,8 @@ environment file, run `launchctl kickstart -k "gui/$UID/org.nix-community.home.t
 
 On the desktop Mac, clone [Metaweave](https://github.com/jinhao-huang/metaweave)
 into the `musicLibrary.checkout` path in [the host inventory](../hosts/darwin.nix).
-With Hermes enabled, `switch` warns if the skill is missing. After switching,
+With Hermes enabled, `switch` checks for the `metaweave` skill in
+`skills/metaweave/` and warns if it is missing. After switching,
 install the locked runtime from the checkout. Repeat after a lockfile update.
 
 ```sh

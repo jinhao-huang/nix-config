@@ -11,7 +11,7 @@
 let
   hermesSettings = config.services.hermes-agent.settings;
   telegramMcp = config.modules.telegram-mcp;
-  skillDir = "${checkout}/skills/music-library";
+  skillDir = "${checkout}/skills/metaweave";
   readOnlyTools = [
     "get_chat"
     "get_history"
@@ -23,7 +23,7 @@ in
   config = lib.mkIf config.services.hermes-agent.enable {
     home.activation.checkMusicLibrary = lib.hm.dag.entryBefore [ "writeBoundary" ] ''
       if [[ ! -f ${lib.escapeShellArg "${skillDir}/SKILL.md"} ]]; then
-        warnEcho ${lib.escapeShellArg "Metaweave skill not found. Clone Metaweave into ${checkout} before using music-library."}
+        warnEcho ${lib.escapeShellArg "Metaweave skill not found. Clone Metaweave into ${checkout} before using the music-library profile."}
       fi
     '';
 
@@ -31,7 +31,7 @@ in
       workingDirectory = telegramMcp.downloadDirectory;
       environmentKeys = modelEnvironmentKeys;
       soul = ''
-        You manage the music library. Follow the music-library skill for its workflows and approvals.
+        You manage the music library. Follow the metaweave skill for its workflows and approvals.
         Use Simplified Chinese for all user-facing communication, including questions,
         progress updates, approval requests, and final replies.
         For unrelated requests, ask the user to switch to the default profile.

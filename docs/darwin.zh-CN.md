@@ -98,7 +98,7 @@ docker --context orbstack compose -f "${XDG_CONFIG_HOME:-$HOME/.config}/nix-conf
 
 ## 音乐库
 
-在桌面 Mac 上把 [Metaweave](https://github.com/jinhao-huang/metaweave) 克隆到[主机清单](../hosts/darwin.nix)的 `musicLibrary.checkout` 路径。启用 Hermes 后，若缺少技能文件，`switch` 会提示。切换配置后，在检出目录安装锁定的运行环境。锁文件更新后重跑此命令。
+在桌面 Mac 上把 [Metaweave](https://github.com/jinhao-huang/metaweave) 克隆到[主机清单](../hosts/darwin.nix)的 `musicLibrary.checkout` 路径。启用 Hermes 后，`switch` 会检查 `skills/metaweave/` 中的 `metaweave` Skill，缺失时会提示。切换配置后，在检出目录安装锁定的运行环境。锁文件更新后重跑此命令。
 
 ```sh
 uv sync --locked --no-dev --no-build --managed-python
