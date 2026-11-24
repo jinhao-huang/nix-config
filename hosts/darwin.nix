@@ -17,6 +17,7 @@ in
       "pixcake"
       "telegram"
       "tencent-meeting"
+      "videofusion"
       "wechat"
     ];
     pi = { };
