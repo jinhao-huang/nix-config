@@ -52,7 +52,7 @@ Scale the process to the change. For a focused adjustment, reuse the existing vi
 - Layout: a layout concept, using one-sentence prose descriptions and ASCII wireframes to ideate and compare. Include alignment guidance; should the content be left aligned, center aligned, justified?
 - Principles: the high-level guidance for what makes this page unique.
 
-Review the plan against the brief before building. Revise choices that do not serve the content, task, or intended visual direction, then implement the plan. Compare alternatives only when they resolve an actual design question.
+Review the plan against the brief before building. When the user is choosing between designs, follow the [research skill's report instructions](../research/SKILL.md#write-the-report-with-gpt-61-terra) to have Terra present the candidates together in a selectable HTML report. Use the user's selection when implementing the chosen design.
 
 When writing the code, be careful of structuring your CSS selector specificities. It's easy to generate CSS classes that cancel each other out (especially with a type-based selector like .section and an element-based selector like .cta). This can happen often with padding/margin between sections.
 
