@@ -74,6 +74,7 @@
       "local_path": "skills/research",
       "adaptations": [
         "Deliver temporary, cited HTML using a reusable offline template; reserve the workflow for substantive research and scale delegation to useful parallel work.",
+        "Require GPT-6.1 Terra to write reports, disclose its unavailability, and organize explanations around the reader's question and evidence.",
         "Preserve language and repository-persistence policy; link full source material by default and retain extra notes only for handoff or maintenance.",
         "Separate routine reports from frontend design, add interaction only for a concrete reader need, and validate the changed content or behavior."
       ]

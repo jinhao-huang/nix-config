@@ -1,11 +1,11 @@
 ---
 name: research
-description: Investigate topics, technical comparisons, or background questions against primary sources and deliver a concise, cited report with a clear answer. Use for substantive research; answer quick factual lookups and status questions directly.
+description: Investigate topics, technical comparisons, or background questions against primary sources and deliver a cited report. Use for substantive research; answer quick factual lookups and status questions directly.
 ---
 
 Research thoroughly; publish selectively. Identify the question the reader needs answered and the constraints that could change the answer. Reuse evidence already gathered in the session. Stop expanding the investigation when the requested questions have supported answers and remaining unknowns are explicit.
 
-Delegate independent source investigation when authorized and useful. Request findings with evidence, not report chapters; the coordinating agent verifies them and writes one coherent report.
+The current model can investigate and verify sources. Delegate independent source investigation when authorized and useful, requesting findings with evidence.
 
 ## Evidence
 
@@ -14,22 +14,15 @@ Delegate independent source investigation when authorized and useful. Request fi
 - Distinguish verified facts, inference, recommendations, and unresolved questions. A video description or third-party transcript does not establish an exact quotation or timestamp from the original recording.
 - For repository comparisons, separate upstream changes from intentional local adaptations and account for supporting files as well as `SKILL.md`.
 
-## Write the answer
+## Write the report with GPT-6.1 Terra
 
-Choose content before choosing layout:
+Use `gpt-6.1-terra` to author the report in the requested language and format and to make any substantive revisions. If already running that model, write directly. Otherwise delegate the writing to an agent with that exact model selected. In Codex, call `spawn_agent` with `model: "gpt-6.1-terra"` and `fork_turns: "none"`. Give the writer this skill's path, the user's question and constraints, who will read the report, and verified findings with their sources and uncertainties. Ask it to return publication-ready prose, including the brief answer for chat. The coordinator can package and preview it, and return factual corrections to the writer.
 
-- Open with two or three short sentences that directly answer the question, give the main reason, and state any condition that would change the answer. A reader who stops there should understand the recommendation. Put dates and version metadata on a separate compact line.
-- Rank findings by their effect on the reader's decision. Each paragraph or table row earns its place by answering a requested question, explaining a consequential tradeoff, or enabling the next action. Keep source inventories, investigation history, and exhaustive checks in working notes unless the user needs them.
-- Give each point one home. The opening previews the answer; the body adds evidence or explanation. Merge sections that repeat the same reasoning. Cover meaningful alternatives; omit options already ruled out by the user's constraints.
-- Use the smallest structure that fits: answer, reasons or comparison, then action and material limitations. Broader reports can follow the user's subquestions. Headings should state a finding or name a concrete question; avoid generic headings that could appear in any report.
-- For ordinary research, aim for 800–1,500 Chinese characters or 400–700 English words of main prose, excluding code and citations. This is a target, not a quota. Explicitly broad or detailed requests may need more; every added section must answer part of that request. Depth comes from stronger evidence and clearer explanation, not a larger inventory of facts.
+If Terra cannot be selected or becomes unavailable before the report is ready, tell the user promptly what prevented it from writing and what research is already available. Wait for their choice before substituting another writer.
 
-Use plain language:
+Write for someone who asked the question and has not read the investigation notes. Start with the answer and the reason it matters. For a choice, lead with the condition that changes the recommendation. For a question about how something works, follow one real example far enough to explain the result. Use the reader's vocabulary and introduce technical names when they help the reader understand or act.
 
-- Write short sentences with a concrete subject and verb. Keep paragraphs focused on one point. Use familiar words; explain an unavoidable technical term where it first matters. Reserve option names, paths, hashes, and implementation detail for places where the reader needs them.
-- Explain the practical consequence with the fact: what changes, why it matters, or what the reader should do. For an unfamiliar design, show one small example or a simple data flow before introducing its schema or abstractions.
-- Use tables for comparisons along a few decision-relevant dimensions, with short cells. Use prose for reasoning and numbered steps for actions. A table or diagram should reduce reading effort, not add another rendering of the same explanation.
-- Keep uncertainty beside the conclusion it qualifies. State the specific missing evidence and its consequence; consolidate verification status in one short note. Distinguish facts from recommendations where it affects trust, without labeling every sentence.
+For example, when the reader asks whether two uploads named `map.pdf` will collide, start with what happens to their files: “Both keep the original name. Each upload gets its own ID, which the server uses to store and retrieve that file.” Name the ID format when the reader needs to choose or implement it.
 
 ## Package the report
 
@@ -47,11 +40,7 @@ Keep Markdown or structured research notes only when needed for agent handoff or
 
 ## Verify and present
 
-Before opening the report, make an editorial pass:
-
-- Read only the opening and headings. They should reveal the answer, the decisive reasons, and any important condition. Replace topic announcements with actual findings.
-- Remove paragraphs that add no new evidence, explanation, tradeoff, or action. Check the length target and eliminate repeated conclusions, incidental background, and unnecessary detail before moving useful extras into `<details>`.
-- Check that shortening preserved every requested answer, its supporting sources, and conditions that could change the recommendation. Brevity must not hide uncertainty or imply unperformed verification.
+Before delivery, try answering the user's original questions using only the draft. Fill in any missing link between the evidence and the answer, and merge passages that explain the same thing twice. Keep unmeasured results or other missing evidence beside the conclusion they qualify.
 
 Open the report with the available file-preview or browser tool. Check the opening, headings, tables, diagrams, and source links. For a changed template, also check narrow layouts, keyboard access, printing, and script-independent content; exercise new controls. Reuse established template checks when unchanged. Fix observed problems and stop when these checks pass. State when visual verification was unavailable.
 
