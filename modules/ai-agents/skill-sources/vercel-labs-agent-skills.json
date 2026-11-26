@@ -1,0 +1,16 @@
+{
+  "kind": "upstream",
+  "repository": "https://github.com/vercel-labs/agent-skills",
+  "revision": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+  "reviewed_on": "2026-11-26",
+  "license": "skill-sources/vercel-labs-agent-skills.LICENSE",
+  "skills": {
+    "vercel-react-best-practices": {
+      "upstream_path": "skills/react-best-practices",
+      "local_path": "skills/vercel-react-best-practices",
+      "adaptations": [
+        "Correct three rule links in the compiled AGENTS.md to point into rules/."
+      ]
+    }
+  }
+}

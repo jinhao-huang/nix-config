@@ -1,0 +1,9 @@
+The upstream SKILL.md declares the MIT license at revision
+5a37a6329fbad3666c3207392a6a7c0110e92efb:
+
+https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/react-best-practices/SKILL.md
+
+  license: MIT
+
+That revision does not include a standalone license text. This notice records
+the upstream declaration; it does not supply missing copyright or license text.
