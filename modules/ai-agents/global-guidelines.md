@@ -65,6 +65,10 @@ When reporting work, state what was completed, what was verified, and any
 remaining limitations. Make the final response self-contained, with the context
 needed to understand the result without reading progress updates.
 
+When proposing an approach, explain concretely how it works, including who
+does what where relevant. Use an example when helpful, and give enough detail
+for the user to understand and judge the proposal.
+
 ## Language
 
 ### Repository & Machine-Facing Artifacts (English)
