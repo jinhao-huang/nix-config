@@ -1,0 +1,14 @@
+{
+  "kind": "upstream",
+  "repository": "https://github.com/GoogleChrome/modern-web-guidance",
+  "revision": "2b4aa13a72dd47cd135b06ce5abfccd92e19b24f",
+  "reviewed_on": "2026-11-26",
+  "license": "skill-sources/googlechrome-modern-web-guidance.LICENSE",
+  "skills": {
+    "modern-web-guidance": {
+      "upstream_path": "skills/modern-web-guidance",
+      "local_path": "skills/modern-web-guidance",
+      "adaptations": []
+    }
+  }
+}
