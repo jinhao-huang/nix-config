@@ -1,6 +1,6 @@
 ---
 name: git-commit
-description: 'Execute git commit with conventional commit message analysis, intelligent staging, and message generation. Use when user asks to commit changes, create a git commit, or mentions "/commit". Supports: (1) Auto-detecting type and scope from changes, (2) Generating conventional commit messages from diff, (3) Interactive commit with optional type/scope/description overrides, (4) Intelligent file staging for logical grouping'
+description: Create Git commits, splitting the requested changes into minimal complete logical units. Use when the user asks to commit changes, create a Git commit, or mentions "/commit".
 license: MIT
 metadata:
   upstream-url: https://github.com/github/awesome-copilot/blob/main/skills/git-commit/SKILL.md
@@ -9,14 +9,53 @@ allowed-tools: Bash
 
 # Git Commit with Conventional Commits
 
-## Overview
+Create commits for the user's requested scope. Split it into the smallest
+complete logical units by default, and commit each unit in dependency order.
+Follow explicit instructions about the scope or number of commits and the
+repository's commit conventions.
 
-Create standardized, semantic git commits using the Conventional Commits specification.
-Analyze the actual diff to determine appropriate type, scope, and message.
+## Workflow
 
-## Conventional Commit Format
+1. Inspect `git status --short`, both `git diff --cached` and `git diff`, and
+   relevant untracked files. Determine the requested scope from the user's
+   instructions and task context. Do not assume that an existing index contains
+   all and only the requested changes. Preserve changes outside that scope,
+   including their staged or unstaged state.
 
-```
+2. Partition every change in scope into minimal complete units before staging.
+   Split changes with different purposes when each can be understood, reviewed,
+   and reverted separately. Keep an implementation with the tests, config,
+   generated artifacts, and documentation required for that change. A commit
+   may depend on earlier commits, but must not require later commits to leave
+   the project in a working state. A single complete change needs one commit.
+
+3. Stage and commit each unit in order. Stage whole files when they belong to
+   one unit; for mixed files, stage only the relevant changes, using a
+   non-interactive patch such as `git apply --cached` when appropriate. Inspect
+   `git diff --cached` before each commit to ensure the index contains exactly
+   that unit. Preserve the contents and staged state of out-of-scope changes;
+   if the index must be rearranged, restore their staged state before finishing,
+   including when a commit fails. If this cannot be done safely, stop and
+   explain the blocker. Do not commit secrets such as credentials or private
+   keys.
+
+4. Validate each unit with checks appropriate to the change and repository.
+   When a check must establish that an intermediate commit works independently,
+   run it against that commit's state rather than a working tree containing
+   later changes. Verify the committed diff and continue until all units in
+   scope are committed. Report each commit and any requested changes left
+   uncommitted.
+
+If a merge, rebase, cherry-pick, revert, or unresolved conflict is in progress,
+preserve the index and operation state; do not apply the normal splitting
+workflow. Follow the user's instructions for that operation, or stop and
+explain what needs attention.
+
+## Commit messages
+
+Use the repository's conventions. Where it uses Conventional Commits, write:
+
+```text
 <type>[optional scope]: <description>
 
 [optional body]
@@ -24,102 +63,16 @@ Analyze the actual diff to determine appropriate type, scope, and message.
 [optional footer(s)]
 ```
 
-## Commit Types
+Choose the type and scope from the staged diff. Common types are `feat`, `fix`,
+`docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, and
+`revert`. Write a concise imperative description under 72 characters. Explain
+what and why in the body when useful. Indicate a breaking change with `!` or a
+`BREAKING CHANGE:` footer.
 
-| Type | Purpose |
-| ---------- | ------------------------------ |
-| `feat` | New feature |
-| `fix` | Bug fix |
-| `docs` | Documentation only |
-| `style` | Formatting/style (no logic) |
-| `refactor` | Code refactor (no feature/fix) |
-| `perf` | Performance improvement |
-| `test` | Add/update tests |
-| `build` | Build system/dependencies |
-| `ci` | CI/config changes |
-| `chore` | Maintenance/misc |
-| `revert` | Revert commit |
+## Git safety
 
-## Breaking Changes
-
-```
-# Exclamation mark after type/scope
-feat!: remove deprecated endpoint
-
-# BREAKING CHANGE footer
-feat: allow config to extend other configs
-
-BREAKING CHANGE: `extends` key behavior changed
-```
-
-## Workflow
-
-### 1. Analyze Diff
-
-```bash
-# If files are staged, use staged diff
-git diff --staged
-
-# If nothing staged, use working tree diff
-git diff
-
-# Also check status
-git status --porcelain
-```
-
-### 2. Stage Files (if needed)
-
-If nothing is staged or you want to group changes differently:
-
-```bash
-# Stage specific files
-git add path/to/file1 path/to/file2
-
-# Stage by pattern
-git add *.test.*
-git add src/components/*
-
-# Interactive staging
-git add -p
-```
-
-**Never commit secrets** (.env, credentials.json, private keys).
-
-### 3. Generate Commit Message
-
-Analyze the diff to determine:
-
-- **Type**: What kind of change is this?
-- **Scope**: What area/module is affected?
-- **Description**: One-line summary of what changed (present tense, imperative mood, <72 chars)
-
-### 4. Execute Commit
-
-```bash
-# Single line
-git commit -m "<type>[scope]: <description>"
-
-# Multi-line with body/footer
-git commit -m "$(cat <<'EOF'
-<type>[scope]: <description>
-
-<body>
-EOF
-)"
-```
-
-## Best Practices
-
-- One logical change per commit
-- Present tense: "add" not "added"
-- Imperative mood: "fix bug" not "fixes bug"
-- Reference issues: `Closes #123`, `Refs #456`
-- Keep description under 72 characters
-
-## Git Safety Protocol
-
-- NEVER update git config
-- NEVER run destructive commands (--force, hard reset) without explicit request
-- NEVER skip hooks (--no-verify) unless user asks
-- NEVER force push to main/master
-- If commit fails due to hooks, fix and create NEW commit (don't amend)
+- Do not change Git configuration or push unless the user requests it.
+- Do not use destructive commands such as `git reset --hard` or force push
+  without an explicit request; never force push to main/master.
+- Do not skip hooks unless the user asks. If a hook fails, fix the problem and
+  retry the commit; do not amend the previous commit.

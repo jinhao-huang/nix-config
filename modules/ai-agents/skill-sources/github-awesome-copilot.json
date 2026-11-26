@@ -10,8 +10,8 @@
       "upstream_path": "skills/git-commit",
       "local_path": "skills/git-commit",
       "adaptations": [
-        "Add the upstream URL to discovery metadata and normalize Markdown formatting.",
-        "Simplify the multiline commit-message example while retaining the upstream workflow and safety rules."
+        "Add the upstream URL to discovery metadata.",
+        "Replace the upstream workflow with minimal complete logical commits, non-interactive partial staging, and preservation of out-of-scope changes."
       ]
     }
   }
