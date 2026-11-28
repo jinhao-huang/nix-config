@@ -84,6 +84,7 @@
 
     casks = [
       "adobe-creative-cloud"
+      "antigravity"
       "proton-pass"
       "app-cleaner"
       "cleanshot"

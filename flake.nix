@@ -192,7 +192,7 @@ rec {
                   services.hermes-agent = darwinHost.hermes;
                   programs = {
                     claude-code.package = agentPackages.claude-code;
-                    antigravity-cli.package = agentPackages.gemini-cli;
+                    antigravity-cli.package = agentPackages.antigravity-cli;
                     pi-coding-agent.package = agentPackages.pi;
                   };
                 };

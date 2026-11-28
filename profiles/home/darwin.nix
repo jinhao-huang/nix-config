@@ -12,7 +12,6 @@ in
     ../../modules/fonts
     ../../modules/proton-pass
     ../../modules/claude-code
-    ../../modules/gemini-cli
     ../../modules/deepseek-harness
     ../../modules/lima
     ../../modules/zed
@@ -30,7 +29,6 @@ in
   modules.ssh.includeHosts = true;
   modules.ssh.agentSocket = config.modules.proton-pass.sshAgentSocket;
   modules.lima.enable = true;
-  modules.gemini-cli.enable = false;
   modules.pi.webSearch.allowRanges = surgeFakeIpRanges;
   modules.deepseek-harness.enable = true;
   modules.telegram-mcp = {
@@ -62,5 +60,6 @@ in
   modules.zed.enable = true;
   modules.typst.enable = true;
 
+  programs.antigravity-cli.enable = false;
   programs.gpg.enable = true;
 }
