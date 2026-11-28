@@ -15,7 +15,6 @@ in
     ../../modules/rust
     ../../modules/claude-code
     ../../modules/gemini-cli
-    ../../modules/opencode
     ../../modules/pi
     ../../modules/deepseek-harness
     ../../modules/lima
@@ -38,7 +37,6 @@ in
   modules.rust.enable = true;
   modules.lima.enable = true;
   modules.gemini-cli.enable = false;
-  modules.opencode.enable = false;
   modules.pi = {
     enable = true;
     webSearch.allowRanges = surgeFakeIpRanges;

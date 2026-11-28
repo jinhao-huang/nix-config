@@ -194,7 +194,6 @@ rec {
                     mise.package = selectedPackages.mise;
                     claude-code.package = agentPackages.claude-code;
                     antigravity-cli.package = agentPackages.gemini-cli;
-                    opencode.package = agentPackages.opencode;
                     pi-coding-agent.package = agentPackages.pi;
                   };
                 };

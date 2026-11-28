@@ -7,13 +7,8 @@
 }:
 let
   cfg = config.modules.ai-agents;
-  aiAgentsDir = "${config.home.homeDirectory}/${cfg.repoRelativePath}/modules/ai-agents";
-  mkAiAgentsSymlink =
-    relativePath: config.lib.file.mkOutOfStoreSymlink "${aiAgentsDir}/${relativePath}";
-
-  agents = mkAiAgentsSymlink "agents";
-  commands = mkAiAgentsSymlink "commands";
-  bundledSkills = lib.mapAttrs (name: _: mkAiAgentsSymlink "skills/${name}") (
+  skillsDir = "${config.home.homeDirectory}/${cfg.repoRelativePath}/modules/ai-agents/skills";
+  bundledSkills = lib.mapAttrs (name: _: config.lib.file.mkOutOfStoreSymlink "${skillsDir}/${name}") (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./skills)
   );
   skillSources =
@@ -67,7 +62,6 @@ in
     programs = {
       claude-code.context = context;
       antigravity-cli.context.GEMINI = context;
-      opencode.context = context;
       codex = {
         enable = true;
         # Codex is installed outside Home Manager; manage only its context.
@@ -83,10 +77,5 @@ in
     home.file.".agents/skills".source = skills;
     # DeepSeek Harness has no native Home Manager context option.
     home.file.".dsh/AGENTS.md".text = context;
-
-    xdg.configFile = lib.mkIf config.programs.opencode.enable {
-      "opencode/agents".source = agents;
-      "opencode/commands".source = commands;
-    };
   };
 }
