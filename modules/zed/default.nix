@@ -17,6 +17,7 @@ in
       mutableUserSettings = false;
       mutableUserKeymaps = false;
       extensions = [
+        "astro"
         "html"
         "nix"
         "sql"
