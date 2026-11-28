@@ -137,10 +137,9 @@ in
             publicAuthority
           ];
           WorkingDirectory = config.home.homeDirectory;
-          # A user service does not run shell integration; make plugin pnpm
-          # and the managed development tools available without a login shell.
+          # User services need the home profile on PATH for plugin and development tools.
           Environment = [
-            "PATH=${lib.makeBinPath [ pkgs.pnpm ]}:${config.home.profileDirectory}/bin:${config.home.homeDirectory}/.local/bin:/usr/local/bin:/usr/bin:/bin"
+            "PATH=${config.home.profileDirectory}/bin:${config.home.homeDirectory}/.local/bin:/usr/local/bin:/usr/bin:/bin"
           ];
           UMask = "0077";
           Restart = "on-failure";

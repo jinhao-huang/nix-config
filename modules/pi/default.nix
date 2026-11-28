@@ -37,8 +37,6 @@ in
         defaultProjectTrust = "ask";
         enableInstallTelemetry = false;
 
-        npmCommand = config.modules.mise.commands.npm;
-
         packages = [
           # Web search, URL fetching, PDF extraction, and video analysis.
           "npm:pi-web-access@0.42.0"

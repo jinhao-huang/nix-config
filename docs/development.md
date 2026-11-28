@@ -23,6 +23,17 @@ administrator-owned. The Linux profile connects sing-box, the Harness backend
 and cookie proxy, and Tailscale Serve through module options, with a check for
 port conflicts.
 
+## Language tools
+
+On a fresh account, run `rustup default stable` for work outside a
+pinned project and `rustup component add rust-analyzer` if your editor uses
+the toolchain's language server. A project can declare its own toolchain and
+components in `rust-toolchain.toml`.
+
+`node` uses the runtime supplied with pnpm by nixpkgs. For projects that
+declare a Node version in `devEngines.runtime`, use `pnpm run` to run scripts
+with that version.
+
 ## Module conventions
 
 Compose shared feature choices in the owning profile and keep machine-specific

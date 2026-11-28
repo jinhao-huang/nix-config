@@ -48,9 +48,7 @@ in
   imports = [
     ./common.nix
     ./hermes
-    ../../modules/mise
     ../../modules/docker-ghcr
-    ../../modules/pi
     ../../modules/deepseek-harness
     ../../modules/sing-box
     ../../modules/tailscale/home-manager.nix
@@ -63,8 +61,6 @@ in
     . "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
   '';
   modules.bash.enable = true;
-  modules.mise.enable = true;
-  modules.pi.enable = true;
   services.hermes-agent = {
     settings = lib.mkMerge [
       (lib.mkBefore {

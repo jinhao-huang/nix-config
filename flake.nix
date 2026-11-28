@@ -191,7 +191,6 @@ rec {
                   modules.hermes.protonPassReferences = darwinHost.hermesProtonPass or { };
                   services.hermes-agent = darwinHost.hermes;
                   programs = {
-                    mise.package = selectedPackages.mise;
                     claude-code.package = agentPackages.claude-code;
                     antigravity-cli.package = agentPackages.gemini-cli;
                     pi-coding-agent.package = agentPackages.pi;
@@ -223,7 +222,6 @@ rec {
             linuxHosts = hosts.linux;
             protonPass = self.packages.${system}.proton-pass-cli;
           };
-          mise = unstablePkgs.mise;
           proton-pass-cli = unstablePkgs.proton-pass-cli;
           tailscale = unstablePkgs.tailscale;
           typst = unstablePkgs.typst;
@@ -258,7 +256,6 @@ rec {
               services.hermes-agent = host.hermes;
               modules.docker-ghcr = host.dockerGhcr or { };
               modules.tailscale.package = self.packages.${host.system}.tailscale;
-              programs.mise.package = self.packages.${host.system}.mise;
               programs.pi-coding-agent.package = llm-agents.packages.${host.system}.pi;
               modules.deepseek-harness.package = llm-agents.packages.${host.system}.dsh;
               modules.sing-box = host.singBox;

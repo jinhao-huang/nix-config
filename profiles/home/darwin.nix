@@ -11,15 +11,11 @@ in
     ./hermes
     ../../modules/fonts
     ../../modules/proton-pass
-    ../../modules/go
-    ../../modules/rust
     ../../modules/claude-code
     ../../modules/gemini-cli
-    ../../modules/pi
     ../../modules/deepseek-harness
     ../../modules/lima
     ../../modules/zed
-    ../../modules/mise
     ../../modules/typst
     ../../modules/ghostty
     ../../modules/telegram-mcp
@@ -33,14 +29,9 @@ in
   modules.proton-pass.enable = true;
   modules.ssh.includeHosts = true;
   modules.ssh.agentSocket = config.modules.proton-pass.sshAgentSocket;
-  modules.go.enable = true;
-  modules.rust.enable = true;
   modules.lima.enable = true;
   modules.gemini-cli.enable = false;
-  modules.pi = {
-    enable = true;
-    webSearch.allowRanges = surgeFakeIpRanges;
-  };
+  modules.pi.webSearch.allowRanges = surgeFakeIpRanges;
   modules.deepseek-harness.enable = true;
   modules.telegram-mcp = {
     enable = true;
@@ -69,7 +60,6 @@ in
     '';
   };
   modules.zed.enable = true;
-  modules.mise.enable = true;
   modules.typst.enable = true;
 
   programs.gpg.enable = true;

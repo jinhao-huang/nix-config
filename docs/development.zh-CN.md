@@ -17,6 +17,12 @@ flake 将主机数据、profile 和功能模块组合为 Darwin 系统及独立 
 
 Darwin 集成 Home Manager，并管理系统 Lix 安装。Linux 选择激活和 shell 工具，操作系统与 Nix daemon 仍归管理员维护。Linux profile 通过模块选项连接 sing-box、Harness 后端、cookie 代理和 Tailscale Serve，并检查端口是否冲突。
 
+## 语言工具
+
+新账户可运行 `rustup default stable`，供没有固定工具链的项目使用。编辑器若使用工具链自带的语言服务器，再运行 `rustup component add rust-analyzer`。项目可在 `rust-toolchain.toml` 中指定自己的工具链和组件。
+
+`node` 使用 nixpkgs 为 pnpm 配套的运行时。项目在 `devEngines.runtime` 中指定 Node 版本后，用 `pnpm run` 运行脚本即可使用该版本。
+
 ## 模块约定
 
 共享功能选择放在所属 profile，每台机器的应用列表留在主机清单。profile 专属辅助逻辑放在该 profile 附近，功能数据放在模块旁，例如 SSH 清单、Starship 符号。只有必须作用于所有已配置 Home Manager 用户的策略才使用 `home-manager.sharedModules`，其余模块从对应 profile 导入。系统功能由系统 profile 选择，用户功能由用户 profile 选择。
