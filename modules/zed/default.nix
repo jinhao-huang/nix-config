@@ -19,6 +19,7 @@ in
       extensions = [
         "html"
         "nix"
+        "sql"
         "svelte"
         "toml"
         "tombi"
