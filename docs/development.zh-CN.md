@@ -21,7 +21,7 @@ Darwin 集成 Home Manager，并管理系统 Lix 安装。Linux 选择激活和 
 
 新账户可运行 `rustup default stable`，供没有固定工具链的项目使用。编辑器若使用工具链自带的语言服务器，再运行 `rustup component add rust-analyzer`。项目可在 `rust-toolchain.toml` 中指定自己的工具链和组件。
 
-`node` 使用 nixpkgs 为 pnpm 配套的运行时。项目在 `devEngines.runtime` 中指定 Node 版本后，用 `pnpm run` 运行脚本即可使用该版本。
+默认用 pnpm。用 `pnpm install` 安装依赖，`pnpm run` 运行脚本，`pnpm dlx` 运行临时工具。只有项目或工具确实要求 npm 时才用它，例如用 `npm ci` 按已有的 `package-lock.json` 安装依赖。项目在 `devEngines.runtime` 中指定 Node 版本时，`pnpm install` 会为项目脚本准备对应的运行时。
 
 ## 模块约定
 

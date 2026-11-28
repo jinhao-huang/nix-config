@@ -30,9 +30,11 @@ pinned project and `rustup component add rust-analyzer` if your editor uses
 the toolchain's language server. A project can declare its own toolchain and
 components in `rust-toolchain.toml`.
 
-`node` uses the runtime supplied with pnpm by nixpkgs. For projects that
-declare a Node version in `devEngines.runtime`, use `pnpm run` to run scripts
-with that version.
+Use pnpm by default. Install dependencies with `pnpm install`, run scripts
+with `pnpm run`, and use `pnpm dlx` for one-off tools. Use npm only when the
+project or tool requires it, for example to run `npm ci` against an existing
+`package-lock.json`. When a project declares a Node version in
+`devEngines.runtime`, `pnpm install` fetches it for project scripts.
 
 ## Module conventions
 

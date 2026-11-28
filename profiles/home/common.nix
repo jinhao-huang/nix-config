@@ -24,7 +24,6 @@ in
     pkgs.rustup
     pnpm
     pnpm.nodejs-slim
-    pnpm.nodejs-slim.npm # Provides npx for bundled agent skills.
   ];
   programs.go.enable = true;
   programs.home-manager.enable = true;

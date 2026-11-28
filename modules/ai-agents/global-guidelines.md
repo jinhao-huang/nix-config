@@ -100,10 +100,12 @@ Choose the language by the artifact's audience and lifecycle, not by whether it 
 - On managed hosts, Nix/Home Manager owns machine tools; projects own their
   dependencies. Read versions from current configuration and record project
   requirements locally, keeping manifests and lockfiles together.
-- For new projects, use rustup and Cargo for Rust, Go modules for Go, uv for
-  Python, and pnpm for Node.js. Use pnpm's `devEngines.runtime` when scripts
-  need a project-specific Node version. Go's `go` and `toolchain` directives
-  allow newer compilers; pin the release toolchain separately when needed.
+- For new projects, use rustup and Cargo for Rust, Go modules for Go, and uv for
+  Python. Go's `go` and `toolchain` directives allow newer compilers. Pin the
+  release toolchain separately when needed.
+- Prefer pnpm for Node.js. Use npm or npx only when the project or tool
+  requires it. Use `devEngines.runtime` when scripts need a project-specific
+  Node version.
 - Use mise when a project shares external CLI versions or tasks across
   languages. Keep each tool's version in one place.
 - Add a Nix devShell when native dependencies or reproducible system tooling
