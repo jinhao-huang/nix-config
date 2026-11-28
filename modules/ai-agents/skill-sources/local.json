@@ -1,7 +1,11 @@
 {
   "kind": "local",
-  "reviewed_on": "2026-10-21",
+  "reviewed_on": "2026-11-28",
   "skills": {
+    "exec-plan": {
+      "local_path": "skills/exec-plan",
+      "notes": "Maintained in nix-config. Cross-agent plan-execute-review workflow using git-ignored .exec-plans/ directories."
+    },
     "refactor": {
       "local_path": "skills/refactor",
       "notes": "Maintained in nix-config. Introduced in 59ef83bbaac3ea75c13acdc6c2db6cf7456c5038 and rewritten in a5c55ad; repository history records no external upstream."

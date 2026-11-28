@@ -1,0 +1,7 @@
+interface:
+  display_name: "Exec Plan"
+  short_description: "Plan, execute, and review tasks via .exec-plans"
+  default_prompt: "Use $exec-plan to plan, execute, or review a task under .exec-plans/."
+
+policy:
+  allow_implicit_invocation: true
