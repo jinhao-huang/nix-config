@@ -93,6 +93,29 @@ Choose the language by the artifact's audience and lifecycle, not by whether it 
 
 - Apply machine-specific guidance where the command actually executes. For SSH, containers, remote builders, or cloud tools, use that execution environment's networking and service configuration.
 
+### Project Environments
+
+- Follow the project's setup instructions, runtime declarations, and lockfiles,
+  including its parent workspace. Environment migration is a separate task.
+- On managed hosts, Nix/Home Manager owns machine tools; projects own their
+  dependencies. Read versions from current configuration and record project
+  requirements locally, keeping manifests and lockfiles together.
+- For new projects, use rustup and Cargo for Rust, Go modules for Go, uv for
+  Python, and pnpm for Node.js. Use pnpm's `devEngines.runtime` when scripts
+  need a project-specific Node version. Go's `go` and `toolchain` directives
+  allow newer compilers; pin the release toolchain separately when needed.
+- Use mise when a project shares external CLI versions or tasks across
+  languages. Keep each tool's version in one place.
+- Add a Nix devShell when native dependencies or reproducible system tooling
+  justify it; load it with direnv/nix-direnv.
+- Shell hooks may not run for agents. Use `uv run ...`, `pnpm run ...`,
+  `direnv exec . ...`, or `nix develop --command ...` as appropriate.
+  Read `.envrc` before allowing it. If a tool is missing, check the environment
+  and executable path before installing another copy.
+- Use `uvx`, `pnpm dlx`, or `nix shell` for temporary tools;
+  keep them out of global installations and unrelated project manifests.
+  Verify setup with a relevant project command and report its result.
+
 ### Long-running Jobs
 
 - For long-running experiments and batch jobs, prefer high sustainable concurrency

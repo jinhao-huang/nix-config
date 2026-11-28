@@ -11,6 +11,12 @@ with the integrated rules and update the source record and license together.
 Guidance changes take effect after a rebuild, switch, and new agent session; see
 [Agent guidance](../../docs/development.md#agent-guidance).
 
+Environment selection rules live in
+[Project Environments](global-guidelines.md#project-environments). Keep shared
+project defaults there and machine-specific execution guidance in the owning
+home profile. Resolve runtime versions from tool configuration rather than
+duplicating version numbers in agent instructions.
+
 Keep each bundled skill in `skills/<name>/`, including its scripts, references,
 assets, and any skill-specific license. Keep the directory name and the
 `SKILL.md` frontmatter name identical.
