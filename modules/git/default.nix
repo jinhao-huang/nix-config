@@ -8,7 +8,10 @@ in
 {
   programs.git = {
     enable = true;
-    ignores = [ ".DS_Store" ];
+    ignores = [
+      ".DS_Store"
+      ".exec-plans/"
+    ];
 
     signing = {
       key = "key::${gitSigningKey}";
