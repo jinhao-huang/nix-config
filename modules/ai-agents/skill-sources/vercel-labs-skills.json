@@ -9,7 +9,9 @@
     "find-skills": {
       "upstream_path": "skills/find-skills",
       "local_path": "skills/find-skills",
-      "adaptations": []
+      "adaptations": [
+        "Run the Skills CLI with pnpm dlx."
+      ]
     }
   }
 }

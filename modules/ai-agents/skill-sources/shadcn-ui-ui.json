@@ -8,7 +8,9 @@
     "shadcn": {
       "upstream_path": "skills/shadcn",
       "local_path": "skills/shadcn",
-      "adaptations": []
+      "adaptations": [
+        "Use pnpm dlx for the CLI and pnpm for design-system examples. Preserve the project's package manager for dependency changes."
+      ]
     }
   }
 }

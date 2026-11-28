@@ -8,7 +8,9 @@
     "modern-web-guidance": {
       "upstream_path": "skills/modern-web-guidance",
       "local_path": "skills/modern-web-guidance",
-      "adaptations": []
+      "adaptations": [
+        "Use the bundled guides for offline lookup."
+      ]
     }
   }
 }

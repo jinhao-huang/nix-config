@@ -89,8 +89,8 @@ Then wire up the providers in the app root:
 Then typecheck the app sources. In Vite apps, the root `tsc --noEmit` checks nothing because the root tsconfig only has project references:
 
 ```bash
-npx tsc -p tsconfig.app.json --noEmit   # Vite.
-npx tsc --noEmit                        # Next.js.
+pnpm exec tsc -p tsconfig.app.json --noEmit   # Vite.
+pnpm exec tsc --noEmit                        # Next.js.
 ```
 
 Fix generated files that fail strict checks (for example, an unused `React` import) before moving on, or `vite build` will fail.
@@ -211,7 +211,7 @@ Override Tailwind's shadow scale in `@theme`, not `@theme inline`. Copy multi-la
 Brand fonts are usually licensed. Use the substitutes the DESIGN.md names, installed from Fontsource with the project's package manager, and import every face you reference at the top of the CSS file:
 
 ```bash
-npm install @fontsource-variable/inter @fontsource-variable/cormorant-garamond @fontsource-variable/jetbrains-mono
+pnpm add @fontsource-variable/inter @fontsource-variable/cormorant-garamond @fontsource-variable/jetbrains-mono
 ```
 
 ```css

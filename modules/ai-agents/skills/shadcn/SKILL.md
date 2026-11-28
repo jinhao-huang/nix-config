@@ -9,12 +9,12 @@ allowed-tools: Bash(npx shadcn@latest *), Bash(pnpm dlx shadcn@latest *), Bash(b
 
 A framework for building ui, components and design systems. Components are added as source code to the user's project via the CLI.
 
-> **IMPORTANT:** Run all CLI commands using the project's package runner: `npx shadcn@latest`, `pnpm dlx shadcn@latest`, or `bunx --bun shadcn@latest` — based on the project's `packageManager`. Examples below use `npx shadcn@latest` but substitute the correct runner for the project.
+Use `pnpm dlx shadcn@latest` for the CLI wherever examples show `npx shadcn@latest`. When changing dependencies, follow the project's package manager and lockfile.
 
 ## Current Project Context
 
 ```json
-!`npx shadcn@latest info --json`
+!`pnpm dlx shadcn@latest info --json`
 ```
 
 The JSON above contains the project config and installed components. Use `npx shadcn@latest docs <component>` to get documentation and example URLs for any component.
