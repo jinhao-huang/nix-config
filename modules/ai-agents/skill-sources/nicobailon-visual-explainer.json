@@ -1,0 +1,16 @@
+{
+  "kind": "upstream",
+  "repository": "https://github.com/nicobailon/visual-explainer",
+  "revision": "916b21212eac7ed002d00ef5dd12695099775521",
+  "reviewed_on": "2026-11-29",
+  "license": "skill-sources/nicobailon-visual-explainer.LICENSE",
+  "skills": {
+    "visual-explainer": {
+      "upstream_path": "plugins/visual-explainer",
+      "local_path": "skills/visual-explainer",
+      "adaptations": [
+        "Run optional video and Playwright CLI commands with pnpm dlx."
+      ]
+    }
+  }
+}
