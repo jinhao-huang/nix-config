@@ -185,6 +185,8 @@ rec {
                     cachedHermes
                   ];
 
+                  modules.ai-agents.tuicr.package = agentPackages.tuicr;
+                  modules.ai-agents.codeReviewGraph.package = agentPackages.code-review-graph;
                   modules.proton-pass.package = selectedPackages.proton-pass-cli;
                   modules.typst.package = selectedPackages.typst;
                   modules.pi.defaults = darwinHost.pi;
@@ -255,6 +257,8 @@ rec {
               modules.pi.defaults = host.pi;
               services.hermes-agent = host.hermes;
               modules.docker-ghcr = host.dockerGhcr or { };
+              modules.ai-agents.tuicr.package = llm-agents.packages.${host.system}.tuicr;
+              modules.ai-agents.codeReviewGraph.package = llm-agents.packages.${host.system}.code-review-graph;
               modules.tailscale.package = self.packages.${host.system}.tailscale;
               programs.pi-coding-agent.package = llm-agents.packages.${host.system}.pi;
               modules.deepseek-harness.package = llm-agents.packages.${host.system}.dsh;

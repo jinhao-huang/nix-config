@@ -38,6 +38,12 @@ rebuild and switch. Select application-owned skill directories with
 `modules.ai-agents.externalSkills` in the owning home profile. The Darwin profile
 selects Surge's bundled skill; Linux does not install it.
 
+Optional code-review and comprehension CLIs (`tuicr` and `code-review-graph`)
+are enabled through `modules.ai-agents.tuicr` and
+`modules.ai-agents.codeReviewGraph` in the
+[shared home profile](../../profiles/home/common.nix), with packages selected
+from `llm-agents` in [flake.nix](../../flake.nix).
+
 The check entry point, validator, schema, and failure cases live in `checks/`.
 Run the static check from the repository root, substituting the native system
 on Linux:

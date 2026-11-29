@@ -20,6 +20,8 @@ Nix 通过指向这些技能包的链接组装 `~/.agents/skills`。已有内容
 
 应用自带的技能目录通过所属用户 profile 的 `modules.ai-agents.externalSkills` 选择。Darwin profile 选择 Surge 自带技能，Linux 不安装它。
 
+可选的代码审查与理解命令行工具（`tuicr` 与 `code-review-graph`）通过[共享用户配置](../../profiles/home/common.nix)中的 `modules.ai-agents.tuicr` 和 `modules.ai-agents.codeReviewGraph` 启用，软件包在 [flake.nix](../../flake.nix) 中从 `llm-agents` 选择。
+
 这里的技能、agent 提示词和来源记录属于部署输入，保留各自的原始语言约定；本中文说明的同步规则见[开发指南](../../docs/development.zh-CN.md#documentation-sync)。
 
 ## 验证

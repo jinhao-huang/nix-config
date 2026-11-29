@@ -43,9 +43,30 @@ in
       default = { };
       description = "External skill directories selected by the home profile, keyed by skill name.";
     };
+
+    tuicr = {
+      enable = lib.mkEnableOption "tuicr terminal diff review tool";
+
+      package = lib.mkOption {
+        type = lib.types.package;
+        description = "tuicr package selected by the flake.";
+      };
+    };
+
+    codeReviewGraph = {
+      enable = lib.mkEnableOption "code-review-graph local knowledge graph CLI and MCP server";
+
+      package = lib.mkOption {
+        type = lib.types.package;
+        description = "code-review-graph package selected by the flake.";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
+    home.packages =
+      lib.optional cfg.tuicr.enable cfg.tuicr.package
+      ++ lib.optional cfg.codeReviewGraph.enable cfg.codeReviewGraph.package;
     assertions = [
       {
         assertion = lib.all (

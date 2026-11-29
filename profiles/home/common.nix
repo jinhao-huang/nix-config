@@ -33,6 +33,8 @@ in
   modules.ai-agents = {
     enable = true;
     repoRelativePath = "nix-config";
+    tuicr.enable = true;
+    codeReviewGraph.enable = true;
   };
   modules.cli-tools.enable = true;
   modules.pi.enable = true;
