@@ -20,6 +20,10 @@ let
     [ (builtins.readFile ./global-guidelines.md) ]
     ++ lib.optional (cfg.environment != "") cfg.environment
   );
+  codexContext = lib.concatStringsSep "\n\n" [
+    context
+    (builtins.readFile ./codex-guidelines.md)
+  ];
 in
 {
   _class = "homeManager";
@@ -87,7 +91,7 @@ in
         enable = true;
         # Codex is installed outside Home Manager; manage only its context.
         package = null;
-        inherit context;
+        context = codexContext;
       };
     }
     // lib.optionalAttrs (options.programs ? pi-coding-agent) {

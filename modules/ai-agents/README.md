@@ -3,6 +3,8 @@
 English | [简体中文](README.zh-CN.md)
 
 Shared always-loaded instructions live in [global-guidelines.md](global-guidelines.md).
+Codex-only model delegation rules live in [codex-guidelines.md](codex-guidelines.md)
+and are appended only to `programs.codex.context`.
 HERO Anti-OverDefense rules are integrated into Scope Limits and Finished Prose.
 Keep upstream revisions, licenses, and local adaptations in
 [global-guidelines.sources.json](global-guidelines.sources.json), outside the
