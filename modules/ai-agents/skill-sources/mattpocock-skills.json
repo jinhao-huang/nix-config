@@ -65,7 +65,7 @@
       "upstream_path": "skills/engineering/improve-codebase-architecture",
       "local_path": "skills/improve-codebase-architecture",
       "adaptations": [
-        "Preserve temporary reports and language policy; reuse the shared offline HTML template with embedded diagrams and proportionate preview verification.",
+        "Delegate HTML architecture reports and candidate selection to visual-explainer while preserving global language policy and domain/architecture vocabulary.",
         "Load dependencies explicitly and reuse an existing candidate choice."
       ]
     },
@@ -73,10 +73,8 @@
       "upstream_path": "skills/engineering/research",
       "local_path": "skills/research",
       "adaptations": [
-        "Deliver temporary, cited HTML using a reusable offline template; reserve the workflow for substantive research and scale delegation to useful parallel work.",
-        "Require GPT-6.1 Terra to write reports at an explicit task-appropriate reasoning effort, disclose its unavailability, and organize explanations around the reader's question and evidence.",
-        "Preserve language and repository-persistence policy; link full source material by default and retain extra notes only for handoff or maintenance.",
-        "Lead explanations with visuals and hands-on exploration. Present frontend alternatives as working previews in one selectable report and verify the interactions."
+        "Reserve the workflow for substantive research, scale sub-agent delegation to useful parallel work, and keep evidence verification model-agnostic.",
+        "Deliver concise cited answers in chat by default; delegate visual or interactive HTML reports to visual-explainer and write cited Markdown when requested, persisting to a repository, handing off, or without visual rendering."
       ]
     },
     "retro": {

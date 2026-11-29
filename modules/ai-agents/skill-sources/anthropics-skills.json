@@ -9,9 +9,9 @@
       "upstream_path": "skills/frontend-design",
       "local_path": "skills/frontend-design",
       "adaptations": [
-        "Narrow automatic discovery to visual interface design; route routine reports to established templates.",
+        "Narrow automatic discovery to visual interface design; route routine reports to visual-explainer.",
         "Use the actual brief, settled preferences, and existing design systems instead of assuming a new visual identity or requiring repeated confirmation.",
-        "Scale planning and verification to the requested change, present design choices as selectable previews in a single HTML report, and stop after the brief and quality criteria are satisfied."
+        "Scale planning and verification to the requested change, present design choices as operable previews in one selectable HTML comparison page, and stop after the brief and quality criteria are satisfied."
       ]
     }
   }

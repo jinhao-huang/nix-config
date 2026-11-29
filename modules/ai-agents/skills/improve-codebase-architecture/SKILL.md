@@ -36,30 +36,26 @@ Apply the **deletion test** to anything you suspect is shallow: would deleting i
 
 ### 2. Present candidates as an HTML report
 
-Copy the shared [report template](../research/assets/report.html) into a self-contained HTML file in the OS temp directory with a fresh, descriptive filename. Fill it as described in [HTML-REPORT.md](HTML-REPORT.md), preserving its styles unless the diagrams need a layout adjustment. Routine architecture reports use this template without loading `frontend-design`. Open the report using the available file-preview or browser tool, or the OS file opener, and give the user a clickable absolute path.
+Load and follow the [visual-explainer skill](../visual-explainer/SKILL.md) to render a review/comparison HTML report (use `<ve-ask>` so the user can select a candidate to explore). Routine architecture reports use `visual-explainer` without loading `frontend-design`.
 
-The report is user-facing working output: follow the global language policy for all rendered prose, including labels and diagram text. Keep HTML, CSS, JavaScript, identifiers, and code comments in English.
+Follow the global language policy for all rendered prose, including labels and diagram text. Keep HTML, CSS, JavaScript, identifiers, and code comments in English.
 
-Use inline CSS and SVG so the report and its diagrams render without network access or script execution. Mermaid can help author graph-shaped diagrams when a renderer is available; embed the rendered SVG. Use hand-built CSS/SVG for cross-sections, mass diagrams, or call-graph collapses. Each candidate gets a **before/after visualisation** that shows the relevant structural change.
+Lead the report with a localized **Top recommendation** section: which candidate to tackle first and why, linked to its evidence below.
 
-For each candidate, render a card with:
+For each candidate, present:
 
-- **Files** — which files/modules are involved
-- **Problem** — why the current architecture is causing friction
+- **Files** — which files/modules are involved, linked to code and diffs where useful (embed full source only when needed for the decision or a requested offline archive)
+- **Problem** — why the current architecture is causing friction, tied to observed code
 - **Solution** — concise description of what would change
-- **Benefits** — explained in terms of locality and leverage, and how tests would improve
-- **Before / After diagram** — side-by-side, custom-drawn, illustrating the shallowness and the deepening
-- **Recommendation strength** — a localized badge expressing `Strong`, `Worth exploring`, or `Speculative`
+- **Benefits** — concrete gains in locality, leverage, or depth, and how tests improve (distinguish expected benefits from measured results)
+- **Before / After diagram** — side-by-side figure illustrating the shallowness and the deepening (dependency/call graph, cross-section, mass diagram, or call-graph collapse as appropriate)
+- **Recommendation strength** — a localized status chip expressing `Strong`, `Worth exploring`, or `Speculative`
 
-Lead the report with a localized **Top recommendation** section: which candidate you'd tackle first and why, linked to its evidence below.
-
-**Use GLOSSARY.md vocabulary for the domain, and the `/codebase-design` vocabulary for the architecture.** If `GLOSSARY.md` defines "Order," talk about "the Order intake module" — not "the FooBarHandler," and not "the Order service."
+**Use GLOSSARY.md vocabulary for the domain, and the `/codebase-design` vocabulary for the architecture.** If `GLOSSARY.md` defines "Order," talk about "the Order intake module" — not "the FooBarHandler," and not "the Order service." In a non-English report, retain canonical architecture terms inline or explain each once.
 
 **ADR conflicts**: if a candidate contradicts an existing ADR, only surface it when the friction is real enough to warrant revisiting the ADR. Mark the ADR identifier and reason clearly in a localized warning callout. Don't list every theoretical refactor an ADR forbids.
 
-See [HTML-REPORT.md](HTML-REPORT.md) for report structure and diagram patterns. Link to code and diffs; embed complete source only when needed for the decision or a requested offline archive.
-
-Inspect the rendered report when browser tools are available, checking the new content, diagram labels, and narrow layouts. Recheck template behavior when the layout or controls change; stop when the content is readable and the affected behavior works. State if visual verification was unavailable. Then ask which candidate the user wants to explore, unless they have already selected one. Interface design follows that choice.
+Run `visual-explainer`'s render check, fix reported issues, and hand the user a brief summary with a clickable path to the report. Ask which candidate the user wants to explore (or use their `<ve-ask>` response), unless they have already selected one. Interface design follows that choice.
 
 ### 3. Grilling loop
 

@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Design or visually refine websites, application screens, and UI components when visual design is part of the request. Routine research, review, and change reports use established report templates.
+description: Design or visually refine websites, application screens, and UI components when visual design is part of the request. Routine research, review, and architecture reports use visual-explainer instead.
 license: Complete terms in LICENSE.txt
 ---
 
@@ -52,7 +52,7 @@ Scale the process to the change. For a focused adjustment, reuse the existing vi
 - Layout: a layout concept, using one-sentence prose descriptions and ASCII wireframes to ideate and compare. Include alignment guidance; should the content be left aligned, center aligned, justified?
 - Principles: the high-level guidance for what makes this page unique.
 
-Review the plan against the brief before building. When the user is choosing between designs, follow the [research skill's report instructions](../research/SKILL.md#write-the-report-with-gpt-61-terra) to have Terra present the candidates together in a selectable HTML report. Use the user's selection when implementing the chosen design.
+Review the plan against the brief before building. When the user is choosing between designs, build every candidate as an operable preview at the same scale with the same representative content and task in one self-contained HTML comparison page (in the OS temp directory or via the [visual-explainer skill](../visual-explainer/SKILL.md)). Put each option's tradeoff beside its preview and let the user explicitly pick a named option with a short, copyable selection (or `<ve-ask>`) to bring back to the conversation; a recommendation or initially displayed preview does not count as the user's choice. Use the user's selection when implementing the chosen design.
 
 When writing the code, be careful of structuring your CSS selector specificities. It's easy to generate CSS classes that cancel each other out (especially with a type-based selector like .section and an element-based selector like .cta). This can happen often with padding/margin between sections.
 
