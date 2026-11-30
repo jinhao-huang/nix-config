@@ -1,7 +1,11 @@
 {
   "kind": "local",
-  "reviewed_on": "2026-11-28",
+  "reviewed_on": "2026-11-30",
   "skills": {
+    "academic-writing-zh": {
+      "local_path": "skills/academic-writing-zh",
+      "notes": "Maintained in nix-config. General principles for Chinese academic writing and presentations (outline-first decomposition, external-audience terminology, factual boundaries, and chaining humanizer-zh)."
+    },
     "exec-plan": {
       "local_path": "skills/exec-plan",
       "notes": "Maintained in nix-config. Cross-agent plan-execute-review workflow using git-ignored .exec-plans/ directories."
