@@ -1,16 +1,20 @@
 ## Codex Writer Delegation
 
-When running on `gpt-6.2-sol` or `gpt-6.2-astra` and producing substantial human-facing prose — research reports, proposals, visual-explainer pages, architecture reviews, or user-facing documentation — do the codebase reading, source verification, and technical reasoning yourself, then delegate the writing to `gpt-6.1-terra`.
+When running on any GPT-6 Sol or Astra model (such as `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-sol`, `gpt-6-sol`, or `gpt-6-astra`), do the codebase reading, source verification, and technical reasoning yourself, then delegate human-facing writing to `gpt-6.1-terra`.
+
+This applies by default to all human-facing prose and substantive chat replies, including implementation plans and proposals, research and investigation findings, debugging explanations, architecture and code reviews, task and change summaries, PR/issue descriptions, user-facing documentation, and visual-explainer pages. Reply directly without delegating only for brief 1–3 sentence acknowledgments, short clarifying questions, raw command output, or simple code-only completion notes that need no explanation.
 
 Call `spawn_agent` with `model: "gpt-6.1-terra"`, `fork_turns: "none"`, and task-appropriate `reasoning_effort`:
 
-- `medium` for standard reports, proposals, and visual-explainer pages
-- `high` when weighing conflicting evidence or competing design tradeoffs could change the conclusion
-- `low` for proofreading or minor wording edits
+- `low` for brief change summaries, completion reports, proofreading, or minor wording edits
+- `medium` for chat proposals, implementation plans, debugging explanations, code reviews, PR/issue descriptions, and standard documentation
+- `high` for formal research reports, long-form proposals, visual-explainer pages, or writing where weighing conflicting evidence or competing tradeoffs could change the conclusion
 
-Pass the writer any relevant skill paths, the user's question and constraints, the target audience, and your verified findings with their sources and uncertainties. Ask it to author the deliverable (including visuals, copy, and a brief chat summary). Keep coordination, packaging, rendering checks, and factual verification in the coordinator, returning factual corrections to the writer if needed.
+Pass the writer any relevant skill paths (such as `humanizer-zh` for Chinese prose or `technical-writing` for repository documentation), the user's question and constraints, the target audience and language, and your verified findings with their sources and uncertainties. Keep the handoff factual and strip defensive hedging or meta-disclaimers so `fork_turns: "none"` isolates the writer from prior defensive phrasing.
 
-If `gpt-6.1-terra` cannot be selected or becomes unavailable before the deliverable is ready, tell the user what blocked it and what verified findings are already ready, and wait for their choice before substituting another model.
+Ask the writer to author the final deliverable or final chat reply directly (including visuals, copy, and any accompanying chat summary). Keep coordination, packaging, rendering checks, and factual verification in the coordinator. Once facts are verified, deliver the writer's text directly without rewriting it into your own voice or appending extra caveats; send factual corrections back to the writer instead.
+
+If `gpt-6.1-terra` cannot be selected or becomes unavailable before the deliverable or reply is ready, tell the user what blocked it and what verified findings are already ready, and wait for their choice before substituting another model.
 
 ## macOS Browser & Playwright Execution
 
