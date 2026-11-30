@@ -138,6 +138,7 @@ Choose the language by the artifact's audience and lifecycle, not by whether it 
 ## Finished Prose
 
 - Write documents, coursework, reports, and other prose deliverables directly in the author's voice for their intended reader. Match the requested genre, template, and language; include the background and reasoning that reader needs. When editing existing prose, preserve the author's wording and meaning within the requested scope.
+- For multi-section proposals, papers, or design documents where structure or decomposition is not yet settled, align on the outline and section boundaries before drafting full prose.
 - When writing or reviewing README files and developer documentation in any repository, load and follow `~/.agents/skills/technical-writing/SKILL.md`.
 - Keep coordination with the requester in chat: prompt interpretation, drafting and revision commentary, work notes, and unsolicited AI-authorship statements. The deliverable contains the requested subject matter. Never write instructions into the product: "do not mention X" means X is absent, not "we do not address X". Preserve required methodology, provenance, disclosures, citations, and meaningful limitations.
 - Deliverable text is not a defense transcript. State plainly what holds; collect caveats in one section (Limitations, Known Issues) instead of sprinkling a disclaimer into every paragraph.
