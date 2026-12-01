@@ -134,8 +134,8 @@ in
         Use an absolute path outside Git and the Nix store. Activation repairs
         permissions only in the sing-box XDG config and state directories;
         other locations must already have directory mode 0700 and file mode
-        0600 or 0400. Files must be user-owned and readable, with no symlinks
-        or multiple hard links. Nix never reads their contents.
+        0600 or 0400. Files must be user-owned regular files, not symlinks.
+        Nix never reads their contents.
       '';
     };
     nodesFile = lib.mkOption {
@@ -152,8 +152,8 @@ in
         path outside Git and the Nix store. Activation repairs permissions only
         in the sing-box XDG config and state directories; other locations must
         already have directory mode 0700 and file mode 0600 or 0400. Files must
-        be user-owned and readable, with no symlinks or multiple hard links.
-        Nix never reads their contents. Share links are not supported.
+        be user-owned regular files, not symlinks. Nix never reads their
+        contents. Share links are not supported.
       '';
     };
     proxyCredentialsFile = lib.mkOption {
