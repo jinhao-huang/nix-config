@@ -7,7 +7,8 @@
 }:
 let
   cfg = config.services.hermes-agent;
-  inherit (config.modules.hermes) namedProfiles protonPassReferences;
+  hermesCfg = config.modules.hermes;
+  inherit (hermesCfg) namedProfiles protonPassReferences systemdProxy;
   hasProtonPass = protonPassReferences != { };
   secretTemplate = pkgs.writeText "hermes-secrets.env.template" (
     lib.concatLines (lib.mapAttrsToList (name: ref: "${name}={{ ${ref} }}") protonPassReferences)
@@ -99,25 +100,51 @@ in
 
   imports = [ hermesAgent.homeManagerModules.default ];
 
-  options.modules.hermes.protonPassReferences = lib.mkOption {
-    type = lib.types.attrsOf lib.types.singleLineStr;
-    default = { };
-    description = "Environment variables resolved from Proton Pass references at activation.";
-  };
-  options.modules.hermes.namedProfiles = lib.mkOption {
-    internal = true;
-    default = { };
-    description = "Named profiles provisioned under the managed Hermes home.";
-    type = lib.types.attrsOf (
-      lib.types.submodule {
-        options = {
-          settings = lib.mkOption { type = common.deepConfigType; };
-          workingDirectory = lib.mkOption { type = lib.types.str; };
-          soul = lib.mkOption { type = lib.types.lines; };
-          environmentKeys = lib.mkOption { type = lib.types.listOf lib.types.str; };
-        };
-      }
-    );
+  options.modules.hermes = {
+    protonPassPackage = lib.mkOption {
+      type = lib.types.nullOr lib.types.package;
+      default = null;
+      description = "Proton Pass CLI package used when protonPassReferences is non-empty.";
+    };
+
+    protonPassReferences = lib.mkOption {
+      type = lib.types.attrsOf lib.types.singleLineStr;
+      default = { };
+      description = "Environment variables resolved from Proton Pass references at activation.";
+    };
+
+    systemdProxy = {
+      enable = lib.mkEnableOption "wrapping Hermes Linux systemd services with an outbound proxy wrapper";
+      wrapper = lib.mkOption {
+        type = lib.types.str;
+        description = "Executable path prepended to Hermes systemd ExecStart commands.";
+      };
+      unit = lib.mkOption {
+        type = lib.types.str;
+        description = "Systemd user unit providing the proxy.";
+      };
+      afterActivation = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Home Manager activation DAG steps that must finish before restarting Hermes.";
+      };
+    };
+
+    namedProfiles = lib.mkOption {
+      internal = true;
+      default = { };
+      description = "Named profiles provisioned under the managed Hermes home.";
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            settings = lib.mkOption { type = common.deepConfigType; };
+            workingDirectory = lib.mkOption { type = lib.types.str; };
+            soul = lib.mkOption { type = lib.types.lines; };
+            environmentKeys = lib.mkOption { type = lib.types.listOf lib.types.str; };
+          };
+        }
+      );
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -127,6 +154,10 @@ in
         "aarch64-linux"
         "x86_64-linux"
       ])
+      {
+        assertion = hasProtonPass -> hermesCfg.protonPassPackage != null;
+        message = "modules.hermes.protonPassReferences requires modules.hermes.protonPassPackage.";
+      }
       {
         assertion = lib.all (
           path: lib.hasPrefix "/" path && !(lib.hasPrefix "${builtins.storeDir}/" path)
@@ -145,6 +176,7 @@ in
     # Use the official renderer, including its schema version, but replace the
     # whole file so removing a declarative key also removes it from runtime state.
     services.hermes-agent.configFile = lib.mkDefault (renderConfig cfg);
+
     launchd.agents = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
       lib.genAttrs serviceNames (_: {
         # launchd plists encode the octal 0077 umask as a decimal integer.
@@ -152,11 +184,52 @@ in
       })
     );
 
+    systemd.user.services = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+      lib.mkMerge [
+        (lib.mkIf (cfg.backend.mode != "none") {
+          hermes-backend.Service.Environment = [ "TERMINFO_DIRS=${pkgs.ncurses}/share/terminfo" ];
+        })
+        (lib.mkIf systemdProxy.enable (
+          lib.genAttrs serviceNames (name: {
+            Unit = {
+              After = [ systemdProxy.unit ];
+              Requires = [ systemdProxy.unit ];
+              PartOf = [ systemdProxy.unit ];
+            };
+            # Keep the upstream default.target link so sd-switch starts new units.
+            Install.WantedBy = [ systemdProxy.unit ];
+            Service.Environment = lib.mkAfter [
+              "PATH=${
+                lib.makeBinPath (
+                  common.processPath {
+                    inherit pkgs cfg;
+                  }
+                )
+              }:${config.home.path}/bin"
+            ];
+            Service.ExecStart = lib.mkForce (
+              lib.escapeShellArgs (
+                [ systemdProxy.wrapper ]
+                ++ (
+                  if name == "hermes-agent" then
+                    common.gatewayArgv cfg
+                  else
+                    common.backendArgv {
+                      inherit pkgs cfg;
+                    }
+                )
+              )
+            );
+          })
+        ))
+      ]
+    );
+
     # Keep resolved credentials in this activation process until state is applied.
     home.activation.validateHermes = lib.hm.dag.entryBefore [ "writeBoundary" ] ''
       ${lib.optionalString hasProtonPass ''
         if [[ ! -v DRY_RUN ]]; then
-          hermesProtonPassEnv=$(${lib.getExe' config.modules.proton-pass.package "pass-cli"} inject < ${secretTemplate})
+          hermesProtonPassEnv=$(${lib.getExe' hermesCfg.protonPassPackage "pass-cli"} inject < ${secretTemplate})
         fi
       ''}
       ${lib.optionalString hasProtonPass "run "}${config.programs.hermes-agent.package.hermesVenv}/bin/python3 ${./.}/validate.py ${runtimePolicy} ${secretInput}
@@ -172,7 +245,15 @@ in
         ''
     );
     home.activation.restartHermes =
-      lib.hm.dag.entryAfter [ "hermesAgentSetup" "reloadSystemd" "setupLaunchAgents" ]
+      lib.hm.dag.entryAfter
+        (
+          [
+            "hermesAgentSetup"
+            "reloadSystemd"
+            "setupLaunchAgents"
+          ]
+          ++ lib.optionals systemdProxy.enable systemdProxy.afterActivation
+        )
         ''
           run ${runtime} restart
         '';

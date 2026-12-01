@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.modules.tailscale;
+  servePorts = map (entry: entry.httpsPort) (lib.attrValues cfg.serve);
 in
 {
   options.modules.tailscale = {
@@ -24,27 +25,36 @@ in
       and SSH access for the local account
     '';
 
-    serve = {
-      enable = lib.mkEnableOption ''
-        a tailnet-only HTTPS reverse proxy. Requires incoming.enable,
-        MagicDNS, tailnet HTTPS certificates, and access to the selected HTTPS
-        port. Enabling Serve unlocks native daemon preferences so the foreground
-        CLI can manage its mapping; Nix reapplies preferences on daemon startup
+    serve = lib.mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            httpsPort = lib.mkOption {
+              type = lib.types.ints.between 1 65535;
+              default = 443;
+              example = 8443;
+              description = "Tailnet HTTPS port for this Tailscale Serve mapping.";
+            };
+            target = lib.mkOption {
+              type = lib.types.strMatching "http://127[.]0[.]0[.]1:[0-9]+";
+              example = "http://127.0.0.1:3081";
+              description = "Loopback HTTP backend exposed for the lifetime of the Serve process.";
+            };
+            guard = lib.mkOption {
+              type = lib.types.nullOr lib.types.package;
+              default = null;
+              description = "Optional wrapper executable run before tailscale serve to verify backend readiness.";
+            };
+          };
+        }
+      );
+      default = { };
+      description = ''
+        Named tailnet-only HTTPS reverse proxies. Enabling any mapping requires
+        incoming.enable, MagicDNS, tailnet HTTPS certificates, and unlocks
+        native daemon preferences so foreground Serve processes can manage their
+        mappings; Nix reapplies preferences on daemon startup.
       '';
-      httpsPort = lib.mkOption {
-        type = lib.types.ints.between 1 65535;
-        default = 443;
-        example = 8443;
-        description = "Tailnet HTTPS port for Tailscale Serve.";
-      };
-      target = lib.mkOption {
-        type = lib.types.strMatching "http://127[.]0[.]0[.]1:[0-9]+";
-        example = "http://127.0.0.1:3081";
-        description = ''
-          Loopback HTTP backend, required when Serve is enabled. The mapping
-          lasts for the lifetime of the foreground Serve process.
-        '';
-      };
     };
   };
 
@@ -55,8 +65,12 @@ in
         message = "modules.tailscale.ssh.enable requires modules.tailscale.incoming.enable.";
       }
       {
-        assertion = cfg.serve.enable -> cfg.incoming.enable;
+        assertion = (cfg.serve != { }) -> cfg.incoming.enable;
         message = "Tailscale Serve requires incoming tailnet connections.";
+      }
+      {
+        assertion = lib.length (lib.unique servePorts) == lib.length servePorts;
+        message = "Tailscale Serve HTTPS ports must be distinct.";
       }
     ];
   };

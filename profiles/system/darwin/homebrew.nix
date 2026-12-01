@@ -1,8 +1,7 @@
 {
   config,
-  darwinHost,
   homebrewTaps,
-  masPackage,
+  host,
   ...
 }:
 
@@ -12,10 +11,6 @@
   ];
 
   modules.mas-apps = {
-    # The release-branch package is significantly slower for metadata queries
-    # on the current macOS version, so use the current implementation.
-    package = masPackage;
-
     apps = {
       "Amphetamine" = {
         id = 937984704;
@@ -113,13 +108,13 @@
       "zed"
       "zotero"
     ]
-    ++ darwinHost.homebrew.casks;
+    ++ host.homebrew.casks;
   };
 
   nix-homebrew = {
     enable = true;
     enableRosetta = false;
-    user = darwinHost.username;
+    user = host.username;
 
     # Update this input (which re-pins `brew-src`) in the same change as any
     # homebrew-* tap update: newer tap snapshots may use cask DSL that an

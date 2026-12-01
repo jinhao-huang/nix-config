@@ -6,6 +6,8 @@ let
   gitSigningKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFgb0OhbTZQuqxdcczlzlsEbOGUszYHfo+qI/lbQEUqR";
 in
 {
+  _class = "homeManager";
+
   programs.git = {
     enable = true;
     ignores = [

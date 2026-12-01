@@ -1,10 +1,10 @@
-{ sshKeys }:
+{ sshKeys, sshHosts }:
 {
   iscas-r750xa = rec {
     system = "x86_64-linux";
     username = "huangjh";
     homeDirectory = "/home/huangjh";
-    tailnetHost = (import ../modules/ssh/inventory.nix).iscas-r750xa.settings.HostName;
+    tailnetHost = sshHosts.iscas-r750xa.settings.HostName;
     authorizedKeyFiles = [ sshKeys.cas ];
     dockerGhcr = {
       enable = true;

@@ -1,4 +1,4 @@
-{ darwinHost, ... }:
+{ host, ... }:
 {
   services.openssh = {
     enable = true;
@@ -7,12 +7,12 @@
       PubkeyAuthentication yes
       PasswordAuthentication no
       KbdInteractiveAuthentication no
-      AllowUsers ${darwinHost.username}
+      AllowUsers ${host.username}
       UsePAM yes
       # Use nix-darwin's AuthorizedKeysCommand instead of user-managed files.
       AuthorizedKeysFile none
     '';
   };
 
-  users.users.${darwinHost.username}.openssh.authorizedKeys.keyFiles = darwinHost.authorizedKeyFiles;
+  users.users.${host.username}.openssh.authorizedKeys.keyFiles = host.authorizedKeyFiles;
 }

@@ -13,6 +13,8 @@ let
   '';
 in
 {
+  _class = "homeManager";
+
   options.modules.proton-pass = {
     enable = lib.mkEnableOption "Proton Pass user services";
 

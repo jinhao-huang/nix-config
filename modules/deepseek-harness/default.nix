@@ -78,10 +78,6 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = pkgs.stdenv.isDarwin || pkgs.stdenv.isLinux;
-        message = "DeepSeek Harness requires macOS or Linux.";
-      }
-      {
         assertion = serviceCfg.enable -> pkgs.stdenv.isLinux;
         message = "The DeepSeek Harness systemd user service requires Linux.";
       }

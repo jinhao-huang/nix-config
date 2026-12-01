@@ -1,4 +1,4 @@
-{ sshKeys }:
+{ sshKeys, sshHosts }:
 let
   common = {
     system = "aarch64-darwin";
@@ -9,6 +9,7 @@ let
       enable = false;
       gateway.enable = false;
     };
+    pi = { };
   };
 in
 {
@@ -20,10 +21,9 @@ in
       "videofusion"
       "wechat"
     ];
-    pi = { };
   };
   desktop = common // {
-    tailnetHost = (import ../modules/ssh/inventory.nix).mac-mini.settings.HostName;
+    tailnetHost = sshHosts.mac-mini.settings.HostName;
     musicLibrary = {
       checkout = "${common.homeDirectory}/Codes/personal/metaweave";
       nasHost = "fn-evo2";
@@ -36,6 +36,5 @@ in
       "airbuddy"
       "betterdisplay"
     ];
-    pi = { };
   };
 }

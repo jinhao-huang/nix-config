@@ -1,15 +1,18 @@
 {
   config,
   configurationRevision,
-  darwinHost,
+  host,
   lib,
   pkgs,
   ...
 }:
 let
-  hermes = config.home-manager.users.${darwinHost.username}.services.hermes-agent;
-  inherit (darwinHost) hermesDashboard;
-  serveHermes = darwinHost ? hermesDashboard;
+  hermesConstants = import ../../../modules/hermes/constants.nix;
+  hermes = config.home-manager.users.${host.username}.services.hermes-agent;
+  serveHermes = host ? tailnetHost && hermes.enable && hermes.backend.mode == "dashboard";
+  hermesHttpsPort = hermesConstants.dashboardHttpsPort;
+  hermesUrl = "https://${host.tailnetHost}:${toString hermesHttpsPort}";
+  hermesTarget = "http://127.0.0.1:${toString hermes.backend.port}";
 in
 {
   imports = [
@@ -23,35 +26,23 @@ in
     enable = true;
     incoming.enable = true;
     ssh.enable = false;
-    serve = lib.mkIf serveHermes {
-      inherit (hermesDashboard) httpsPort;
-      enable = true;
-      target = "http://127.0.0.1:${toString hermes.backend.port}";
+    serve.hermes = lib.mkIf serveHermes {
+      httpsPort = hermesHttpsPort;
+      target = hermesTarget;
+      # nix-darwin loads system jobs before Home Manager updates the Dashboard.
+      guard = import ../../../modules/hermes/serve-guard.nix {
+        inherit lib pkgs;
+        url = hermesUrl;
+        target = hermesTarget;
+      };
     };
-  };
-
-  home-manager.users.${darwinHost.username} = lib.mkIf serveHermes {
-    services.hermes-agent.settings.dashboard.public_url = hermesDashboard.url;
-  };
-
-  # nix-darwin loads system jobs before Home Manager updates the Dashboard.
-  launchd.daemons.tailscale-serve = lib.mkIf (serveHermes && config.modules.tailscale.serve.enable) {
-    serviceConfig.ProgramArguments = lib.mkBefore [
-      (toString (
-        import ../../../modules/hermes/serve-guard.nix {
-          inherit lib pkgs;
-          inherit (hermesDashboard) url;
-          inherit (config.modules.tailscale.serve) target;
-        }
-      ))
-    ];
   };
 
   assertions = lib.optional serveHermes {
     assertion =
       hermes.backend.host == "127.0.0.1"
-      && hermes.backend.port != hermesDashboard.httpsPort
-      && hermes.settings.dashboard.public_url == hermesDashboard.url;
+      && hermes.backend.port != hermesHttpsPort
+      && hermes.settings.dashboard.public_url == hermesUrl;
     message = "Hermes Serve requires the configured tailnet URL and a separate loopback port.";
   };
 
@@ -61,20 +52,20 @@ in
       "nix-command"
       "flakes"
     ];
-    trusted-users = [ darwinHost.username ];
+    trusted-users = [ host.username ];
   };
 
   # Set Git commit hash for darwin-version.
   system.configurationRevision = configurationRevision;
 
-  system.primaryUser = darwinHost.username;
+  system.primaryUser = host.username;
 
   # Used for backwards compatibility, please read the changelog before changing.
   # $ darwin-rebuild changelog
   system.stateVersion = 6;
 
   # The platform the configuration will be used on.
-  nixpkgs.hostPlatform = darwinHost.system;
+  nixpkgs.hostPlatform = host.system;
 
-  users.users.${darwinHost.username}.home = darwinHost.homeDirectory;
+  users.users.${host.username}.home = host.homeDirectory;
 }

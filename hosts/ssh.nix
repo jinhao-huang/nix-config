@@ -1,5 +1,5 @@
+{ sshKeys }:
 let
-  sshKeys = import ./public-keys;
   identities = {
     personal.publicKey = sshKeys.personal;
     cas.publicKey = sshKeys.cas;

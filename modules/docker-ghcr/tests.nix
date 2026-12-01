@@ -12,7 +12,7 @@ let
       printf '%s' "$GH_TEST_TOKEN"
     '';
   };
-  helper = pkgs.callPackage ./. {
+  helper = pkgs.callPackage ./helper.nix {
     gh = fakeGh;
     githubUser = "test-user";
   };

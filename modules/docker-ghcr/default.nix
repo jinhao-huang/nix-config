@@ -6,7 +6,7 @@
 }:
 let
   cfg = config.modules.docker-ghcr;
-  helper = pkgs.callPackage ../../packages/docker-credential-ghcr {
+  helper = pkgs.callPackage ./helper.nix {
     gh = config.programs.gh.package;
     inherit (cfg) githubUser;
   };

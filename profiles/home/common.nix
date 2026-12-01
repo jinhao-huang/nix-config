@@ -5,42 +5,65 @@ in
 {
   imports = [
     ../../modules/ai-agents
-    ../../modules/bash
-    ../../modules/cli-tools
     ../../modules/pi
     ../../modules/ssh
     ../../modules/tmux
-    ../../modules/vim
     ../../modules/git
-    ../../modules/gh
     ../../modules/starship
     ../../modules/zsh
-    ../../modules/direnv
-    ../../modules/nix
   ];
 
   home.sessionPath = [ "$HOME/.local/bin" ];
   home.packages = [
-    pkgs.rustup
+    pkgs.curl
+    pkgs.file
+    pkgs.htop
+    pkgs.jq
+    pkgs.lsof
+    pkgs.ncdu
+    pkgs.nixd
+    pkgs.nixfmt
+    pkgs.openssh
     pnpm
     pnpm.nodejs-slim
+    pkgs.rsync
+    pkgs.rustup
+    pkgs.unzip
   ];
-  programs.go.enable = true;
-  programs.home-manager.enable = true;
-  programs.pi-coding-agent.settings.npmCommand = [ (lib.getExe pnpm) ];
-  programs.uv.enable = true;
 
-  modules.ai-agents = {
-    enable = true;
-    repoRelativePath = "nix-config";
-    tuicr.enable = true;
-    codeReviewGraph.enable = true;
+  programs = {
+    bat.enable = true;
+    direnv = {
+      enable = true;
+      enableZshIntegration = true;
+      nix-direnv = {
+        enable = true;
+        package = pkgs.lixPackageSets.stable.nix-direnv;
+      };
+    };
+    fd.enable = true;
+    fzf.enable = true;
+    gh = {
+      enable = true;
+      settings.git_protocol = "ssh";
+      # Git remotes use SSH; credentials are managed separately.
+      gitCredentialHelper.enable = false;
+    };
+    go.enable = true;
+    home-manager.enable = true;
+    pi-coding-agent.settings.npmCommand = [ (lib.getExe pnpm) ];
+    ripgrep.enable = true;
+    uv.enable = true;
+    vim = {
+      enable = true;
+      defaultEditor = true;
+      # Use Vim's built-in defaults without Home Manager's vim-sensible dependency.
+      plugins = lib.mkForce [ ];
+      extraConfig = "source $VIMRUNTIME/defaults.vim";
+    };
+    zoxide.enable = true;
   };
-  modules.cli-tools.enable = true;
+
+  modules.ai-agents.enable = true;
   modules.pi.enable = true;
-  modules.tmux.enable = true;
-  modules.vim.enable = true;
-  modules.zsh.enable = true;
-  modules.direnv.enable = true;
-  modules.nix.enable = true;
 }

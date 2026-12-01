@@ -9,7 +9,7 @@ let
   settings = import ./settings.nix {
     incomingEnabled = cfg.incoming.enable;
     sshEnabled = cfg.ssh.enable;
-    serveEnabled = cfg.serve.enable;
+    serveEnabled = cfg.serve != { };
   };
 
   # The pinned nix-darwin service has no native preference options.
@@ -32,34 +32,38 @@ in
 
     # The upstream service module also installs /etc/resolver/ts.net.
     # A userspace ingress must leave system routing and DNS to Surge.
-    launchd.daemons.tailscale-ingress = {
-      command = lib.escapeShellArgs [
-        (lib.getExe' cfg.package "tailscaled")
-        "--tun=userspace-networking"
-        "--statedir=/var/lib/tailscale-ingress"
-        "--config=${tailscaleConfig}"
-      ];
-      serviceConfig = {
-        Label = "com.tailscale.tailscaled";
-        UserName = "root";
-        RunAtLoad = true;
-        KeepAlive = true;
-        Umask = 63; # 0077 in octal.
-      };
-    };
-
-    launchd.daemons.tailscale-serve = lib.mkIf cfg.serve.enable {
-      serviceConfig = {
-        ProgramArguments = [
-          (lib.getExe' cfg.package "tailscale")
-          "serve"
-          "--yes"
-          "--https=${toString cfg.serve.httpsPort}"
-          cfg.serve.target
+    launchd.daemons = {
+      tailscale-ingress = {
+        command = lib.escapeShellArgs [
+          (lib.getExe' cfg.package "tailscaled")
+          "--tun=userspace-networking"
+          "--statedir=/var/lib/tailscale-ingress"
+          "--config=${tailscaleConfig}"
         ];
-        KeepAlive = true;
-        StandardErrorPath = "/var/log/tailscale-serve.log";
+        serviceConfig = {
+          Label = "com.tailscale.tailscaled";
+          UserName = "root";
+          RunAtLoad = true;
+          KeepAlive = true;
+          Umask = 63; # 0077 in octal.
+        };
       };
-    };
+    }
+    // lib.mapAttrs' (
+      name: entry:
+      lib.nameValuePair "tailscale-serve-${name}" {
+        serviceConfig = {
+          ProgramArguments = lib.optional (entry.guard != null) (lib.getExe entry.guard) ++ [
+            (lib.getExe' cfg.package "tailscale")
+            "serve"
+            "--yes"
+            "--https=${toString entry.httpsPort}"
+            entry.target
+          ];
+          KeepAlive = true;
+          StandardErrorPath = "/var/log/tailscale-serve-${name}.log";
+        };
+      }
+    ) cfg.serve;
   };
 }

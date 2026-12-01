@@ -1,34 +1,55 @@
-{ darwinHost }:
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  sshHosts,
+  ...
+}:
 let
   # Surge Enhanced Mode resolves proxied domains into this range.
   surgeFakeIpRanges = [ "198.18.0.0/15" ];
-  musicLibrary = darwinHost.musicLibrary or null;
 in
 {
   imports = [
     ./common.nix
     ./hermes
-    ../../modules/fonts
+    ./hermes/music-library.nix
     ../../modules/proton-pass
-    ../../modules/claude-code
     ../../modules/deepseek-harness
-    ../../modules/lima
     ../../modules/zed
-    ../../modules/typst
-    ../../modules/ghostty
     ../../modules/telegram-mcp
-  ]
-  ++ lib.optional (musicLibrary != null) (import ./hermes/music-library.nix musicLibrary);
+  ];
 
   home.stateVersion = "25.05";
   home.sessionPath = [ "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin" ];
+  home.packages = [
+    # Keep Ghostty's terminal definition available to incoming SSH sessions even
+    # though the application itself is installed through Homebrew.
+    pkgs.ghostty-bin.terminfo
+    pkgs.jetbrains-mono
+    pkgs.lima
+    pkgs.source-han-sans
+    pkgs.source-han-serif
+  ];
 
-  modules.claude-code.enable = false;
+  programs.ghostty = {
+    enable = true;
+    package = null; # Ghostty is installed through Homebrew on macOS.
+    # Disable the cursor feature: it wraps zle-keymap-select/line-finish for
+    # cursor switching, conflicting with zsh-vi-mode and zsh-syntax-highlighting.
+    enableZshIntegration = true;
+    settings = {
+      shell-integration = "detect";
+      # Install Ghostty's terminfo on SSH hosts when possible and fall back to
+      # xterm-256color when the remote host cannot install it.
+      shell-integration-features = "no-cursor,ssh-env,ssh-terminfo";
+    };
+  };
+  programs.gpg.enable = true;
+
   modules.proton-pass.enable = true;
-  modules.ssh.includeHosts = true;
+  modules.ssh.hosts = sshHosts;
   modules.ssh.agentSocket = config.modules.proton-pass.sshAgentSocket;
-  modules.lima.enable = true;
   modules.pi.webSearch.allowRanges = surgeFakeIpRanges;
   modules.deepseek-harness.enable = true;
   modules.telegram-mcp = {
@@ -55,11 +76,11 @@ in
 
       - Network access on this Mac is normally handled by Surge. Run commands normally; inspect the active takeover and routing state if access fails.
       - For Surge operations or network diagnosis on this Mac, read `~/.agents/skills/surge/SKILL.md` and use `surge-cli`.
+
+      ## Linux VM Validation
+
+      - Lima (`limactl`) is available on this machine for Linux VM validation. Use the repository's VM/test workflow when provided.
+      - Give ad hoc instances a project-specific prefix and pass their names explicitly. Operate only on instances owned by the current task; keep VM definitions and lifecycle rules in the owning repository.
     '';
   };
-  modules.zed.enable = true;
-  modules.typst.enable = true;
-
-  programs.antigravity-cli.enable = false;
-  programs.gpg.enable = true;
 }
