@@ -1,7 +1,5 @@
 # Personal Nix environments
 
-English | [简体中文](README.zh-CN.md)
-
 Nix flake for personal macOS workstations and Linux development-server user
 environments. macOS uses nix-darwin with Home Manager; Linux uses standalone
 Home Manager and leaves the host OS and Nix daemon to its administrator.
@@ -10,18 +8,14 @@ Home Manager and leaves the host OS and Nix daemon to its administrator.
 
 Have Nix or Lix and Git available, then check out the repository at
 `~/nix-config`. The profiles use that location for live AI skill links; if you
-choose another location, update `modules.ai-agents.repoRelativePath` in the
-[shared home profile](profiles/home/common.nix) before activation. Follow the
-platform guide through preparation, first activation, and authentication.
+choose another location, set `modules.ai-agents.repoRelativePath` in
+[profiles/home/common.nix](profiles/home/common.nix) before activation.
 
 | Task | Guide |
 | --- | --- |
 | Set up a Mac; authenticate GitHub CLI and Proton Pass | [macOS](docs/darwin.md) |
 | Set up a Linux account; use SSH and user services | [Linux](docs/linux.md) |
-| Change host fields, Pi defaults, or service options | [Configuration reference](docs/configuration.md) |
-| Change the architecture, modules, or validation | [Development](docs/development.md) |
-| Look up profile terminology | [Glossary](GLOSSARY.md) |
-| Maintain English and Chinese documentation | [Documentation synchronization](docs/development.md#documentation-sync) |
+| Architecture, host fields, module conventions, validation | [Development](docs/development.md) |
 
 ## Build and switch
 
@@ -36,12 +30,12 @@ nix run .#deploy -- build "$deploy_host"
 nix run .#deploy -- switch "$deploy_host"
 ```
 
-Use `build` when you want to check a build without activating it. `switch` builds and activates it,
-invoking `sudo -H` on macOS and running without sudo on Linux. Both commands
-create and load Git-ignored `hosts/inventory.local.nix`; it may override
-[Pi startup defaults](docs/configuration.md#pi-startup-defaults) and
-[Hermes settings](modules/hermes/README.md#per-host-configuration). Keep secrets
-out of Nix values, including ignored overrides: they enter the Nix store.
+Use `build` to verify a build without activating it. `switch` builds and
+activates it, invoking `sudo -H` on macOS and running without sudo on Linux.
+If Git-ignored `hosts/inventory.local.nix` exists and is non-empty, `deploy`
+loads it via `--override-input host-local`; it may override `pi` startup
+defaults and `hermes` settings. Keep secrets out of Nix values, including
+ignored overrides: they enter the Nix store.
 
 ## Update inputs
 
