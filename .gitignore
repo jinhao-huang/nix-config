@@ -1,3 +1,5 @@
 /result
 /result-*
 /hosts/inventory.local.nix
+.DS_Store
+.ruff_cache/
