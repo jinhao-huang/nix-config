@@ -84,7 +84,8 @@ to reach the target design or rare cases the project actually produces:
   identifiers, inline comments/docstrings, tracked docs/specs/ADRs/READMEs,
   tool/agent configs, and Git commit messages (third-party skills keep upstream
   language).
-- **Chinese** for conversation, reasoning, planning, analysis, and disposable
+- **Chinese** for conversation, reasoning, planning, analysis, generated
+  prompts (copy-paste, handoff, and follow-up prompts), and disposable
   user-facing working artifacts (reports, notes, temp preview HTML—keeping
   code/markup/identifiers in English). Choose by audience and lifecycle, not by
   whether it is written to a file.

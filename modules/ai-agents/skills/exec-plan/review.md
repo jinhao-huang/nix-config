@@ -31,10 +31,10 @@ Keep implementation source files read-only during review unless the user explici
 ## 3. Deliver verdict
 
 - **Accepted**: report the verified status, summarize any accepted deviations from `Decision Log`, note any validation limits, and mention that `.exec-plans/<YYYYMMDD>-<slug>/` can be deleted once changes are committed.
-- **Needs revision**: write `.exec-plans/<YYYYMMDD>-<slug>/review.md` containing only confirmed findings (severity, file/line, violated requirement or standard, concrete fix, and required re-verification), and provide a single copy-paste prompt for the next executor pass:
+- **Needs revision**: write `.exec-plans/<YYYYMMDD>-<slug>/review.md` containing only confirmed findings (severity, file/line, violated requirement or standard, concrete fix, and required re-verification), and provide a single copy-paste prompt in Simplified Chinese for the next executor pass:
 
 ```text
-Address every finding in .exec-plans/<YYYYMMDD>-<slug>/review.md while honoring .exec-plans/<YYYYMMDD>-<slug>/plan.md, then update .exec-plans/<YYYYMMDD>-<slug>/report.md with fresh verification evidence.
+请在遵循 .exec-plans/<YYYYMMDD>-<slug>/plan.md 的前提下，逐项修复 .exec-plans/<YYYYMMDD>-<slug>/review.md 中的所有问题，并用新的验证结果更新 .exec-plans/<YYYYMMDD>-<slug>/report.md。
 ```
 
 Completion requires a verdict grounded in actual Git state and verification evidence, with every unrun check or residual gap stated plainly.

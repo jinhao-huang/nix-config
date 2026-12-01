@@ -83,10 +83,10 @@ Initialize sibling `report.md` so the executor writes into a consistent structur
 Confirm both files exist under `.exec-plans/<YYYYMMDD>-<slug>/` and no implementation files were modified. Reply with:
 
 1. A brief summary of scope, durable decisions, and clickable paths to `plan.md` and `report.md`.
-2. A single copy-paste prompt ready for a fresh executor session:
+2. A single copy-paste prompt in Simplified Chinese ready for a fresh executor session:
 
 ```text
-Execute .exec-plans/<YYYYMMDD>-<slug>/plan.md and update .exec-plans/<YYYYMMDD>-<slug>/report.md as you work.
+请执行 .exec-plans/<YYYYMMDD>-<slug>/plan.md，并在执行过程中更新 .exec-plans/<YYYYMMDD>-<slug>/report.md。
 ```
 
 This branch is complete when `plan.md` is self-contained, `report.md` is initialized, and the handoff prompt is delivered.
