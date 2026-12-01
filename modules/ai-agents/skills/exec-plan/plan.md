@@ -50,6 +50,16 @@ Run and pass all checks before marking `DONE`:
 
 Prefer **vertical slices** (tracer bullets that cut cleanly through the affected layers and verify independently) over horizontal layer-by-layer task lists.
 
+### Parallel tracks (optional, for large plans)
+
+Keep the default single-track layout (`plan.md` + `report.md`) for small and medium tasks. Switch to parallel tracks only when a large plan splits cleanly into independent modules with **disjoint file ownership**:
+
+1. **Foundation** (optional, sequential): shared types, schemas, interfaces, or scaffolding that parallel tracks depend on. Complete and commit this stage on the base branch before creating parallel worktrees.
+2. **Parallel Tracks** (`track-a`, `track-b`, ...): for each track, specify an exclusive `Owned Scope` (no overlapping files across tracks), concrete vertical slices, and track-local `Verify` commands. Put shared contracts in `Durable Decisions`.
+3. **Integration** (sequential, after merging all tracks): cross-track wiring, merge-conflict guidance if any, and the full `Verification (Definition of Done)`.
+
+In parallel mode, initialize per-track report skeletons at `reports/<track-id>.md` and `reports/integration.md` (using the same report structure below, scoped to each track's slices) instead of a single `report.md`.
+
 ### `report.md` skeleton
 
 Initialize sibling `report.md` so the executor writes into a consistent structure:
@@ -80,13 +90,29 @@ Initialize sibling `report.md` so the executor writes into a consistent structur
 
 ## 3. Handoff to the user
 
-Confirm both files exist under `.exec-plans/<YYYYMMDD>-<slug>/` and no implementation files were modified. Reply with:
+Confirm the plan and report file(s) exist under `.exec-plans/<YYYYMMDD>-<slug>/` and no implementation files were modified. Reply with:
 
-1. A brief summary of scope, durable decisions, and clickable paths to `plan.md` and `report.md`.
-2. A single copy-paste prompt in Simplified Chinese ready for a fresh executor session:
+1. A brief summary of scope, durable decisions, and clickable paths to `plan.md` and the initialized report file(s).
+2. Copy-paste prompt(s) in Simplified Chinese ready for fresh executor session(s):
+
+- **Default (single-track)**:
 
 ```text
 请执行 .exec-plans/<YYYYMMDD>-<slug>/plan.md，并在执行过程中更新 .exec-plans/<YYYYMMDD>-<slug>/report.md。
 ```
 
-This branch is complete when `plan.md` is self-contained, `report.md` is initialized, and the handoff prompt is delivered.
+- **Parallel tracks**:
+  - Remind the user that `.exec-plans/` is git-ignored, so isolated worktrees will not contain it unless synced via repo-root `.worktreeinclude` (containing `.exec-plans/`) or copied manually. If a `Foundation` stage exists, note that it must be completed and committed on the base branch first.
+  - Provide one copy-paste prompt per parallel track:
+
+```text
+请仅执行 .exec-plans/<YYYYMMDD>-<slug>/plan.md 中的 <track-id>（严格限定在该轨 Owned Scope 内），在当前 worktree 中更新 .exec-plans/<YYYYMMDD>-<slug>/reports/<track-id>.md；验收通过后在当前 worktree 提交本轨改动，并在回复中给出分支名或 commit SHA 及精简结果摘要。
+```
+
+  - Provide one copy-paste prompt for the integration/merge session (run in the local checkout on the target branch by default, or in a single dedicated integration worktree if the local checkout has unrelated uncommitted work):
+
+```text
+请在当前目标分支中合并 .exec-plans/<YYYYMMDD>-<slug>/plan.md 各并行轨道的提交（<track-id>: <分支名或 commit SHA>），完成 Integration 阶段并运行全部 Definition of Done 校验，最后更新 .exec-plans/<YYYYMMDD>-<slug>/reports/integration.md。
+```
+
+This branch is complete when `plan.md` is self-contained, report file(s) are initialized, and the handoff prompt(s) are delivered.

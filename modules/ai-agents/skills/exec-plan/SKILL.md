@@ -12,7 +12,7 @@ Coordinate planning, execution, and review across separate agent sessions throug
 Each task directory holds:
 
 - `plan.md`: Self-contained execution contract authored by the planner. Treat as read-only during execution.
-- `report.md`: Living execution log maintained by the executor (`Progress`, `Surprises & Discoveries`, `Decision Log`, `Outcomes & Retrospective`).
+- `report.md`: Living execution log maintained by the executor (`Progress`, `Surprises & Discoveries`, `Decision Log`, `Outcomes & Retrospective`). For parallel-track plans across isolated worktrees, use per-track `reports/<track-id>.md` (plus `reports/integration.md` for post-merge integration) instead of a single `report.md`.
 - `review.md`: Optional revision list authored by the reviewer when follow-up fixes are required.
 
 Keep headings, status tokens (`READY`, `NOT_STARTED`, `IN_PROGRESS`, `DONE`, `BLOCKED`), paths, and commands in English. Write explanatory prose in the active conversation language.
