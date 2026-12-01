@@ -24,7 +24,8 @@ Implement `.exec-plans/<YYYYMMDD>-<slug>/plan.md` accurately while keeping its e
 Apply these rules only when executing a parallel track or the post-track `Integration` stage:
 
 - **Parallel track**: stay strictly inside the track's `Owned Scope` and write only to `reports/<track-id>.md`. Respect the worktree's current Git state (including detached `HEAD`)—do not switch to or alter the main checkout branch. Once track-local checks pass, commit the track's changes in the current worktree (so a later merge session can integrate them cleanly regardless of detached `HEAD`) and include the **branch name or commit SHA**, changed files, and concise verification summary in your final reply, since git-ignored report files in an isolated worktree may not be synced back automatically.
-- **Integration stage**: run in the target branch checkout (or a single dedicated integration worktree if the local checkout has unrelated work). Merge or cherry-pick the reported track branches/commits, resolve any conflicts in line with `plan.md`'s `Durable Decisions`, finish any remaining `Integration` slices, run the full `Verification (Definition of Done)`, and record outcomes in `reports/integration.md`.
+- **Integration stage**: run in the target branch checkout (or a single dedicated integration worktree if the local checkout has unrelated work). Integrate the reported track commits (preferring clean linear history via `cherry-pick` or fast-forward when practical, or `merge` when appropriate), resolve any conflicts in line with `plan.md`'s `Durable Decisions`, finish any remaining `Integration` slices, run the full `Verification (Definition of Done)`, and record outcomes in `reports/integration.md`.
+- **Commit naming**: describe the actual code or feature change using the repository's commit conventions—never use internal plan/orchestration labels (such as `Merge wave 1`, `track-a`, `slice 2`, or `exec-plan`) in commit or merge messages.
 
 ## 3. Verify and report
 

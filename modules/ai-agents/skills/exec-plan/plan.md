@@ -112,7 +112,7 @@ Confirm the plan and report file(s) exist under `.exec-plans/<YYYYMMDD>-<slug>/`
   - Provide one copy-paste prompt for the integration/merge session (run in the local checkout on the target branch by default, or in a single dedicated integration worktree if the local checkout has unrelated uncommitted work):
 
 ```text
-请在当前目标分支中合并 .exec-plans/<YYYYMMDD>-<slug>/plan.md 各并行轨道的提交（<track-id>: <分支名或 commit SHA>），完成 Integration 阶段并运行全部 Definition of Done 校验，最后更新 .exec-plans/<YYYYMMDD>-<slug>/reports/integration.md。
+请在当前目标分支中整合 .exec-plans/<YYYYMMDD>-<slug>/plan.md 各并行轨道的提交（<track-id>: <分支名或 commit SHA>），完成 Integration 阶段并运行全部 Definition of Done 校验，最后更新 .exec-plans/<YYYYMMDD>-<slug>/reports/integration.md。提交或合并信息请按实际代码改动规范命名，不要出现 wave/track/slice 等内部任务代号。
 ```
 
 This branch is complete when `plan.md` is self-contained, report file(s) are initialized, and the handoff prompt(s) are delivered.
