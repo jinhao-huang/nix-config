@@ -5,7 +5,11 @@ English | [简体中文](README.zh-CN.md)
 Shared always-loaded instructions live in [global-guidelines.md](global-guidelines.md).
 Codex-only instructions live in [codex-guidelines.md](codex-guidelines.md)
 and are appended only to `programs.codex.context`.
-HERO Anti-OverDefense rules are integrated into Scope Limits and Finished Prose.
+HERO Anti-OverDefense rules are distilled into Scope Limits and Task Completion
+& Output Hygiene in [global-guidelines.md](global-guidelines.md), with
+GPT/Codex calibration examples in [codex-guidelines.md](codex-guidelines.md)
+and academic result presentation in
+[academic-writing-zh](skills/academic-writing-zh/SKILL.md).
 Keep upstream revisions, licenses, and local adaptations in
 [global-guidelines.sources.json](global-guidelines.sources.json), outside the
 loaded instructions. When updating HERO, compare the recorded upstream `RULES.md`
