@@ -58,7 +58,7 @@ Keep the default single-track layout (`plan.md` + `report.md`) for small and med
 2. **Parallel Tracks** (`track-a`, `track-b`, ...): for each track, specify an exclusive `Owned Scope` (no overlapping files across tracks), concrete vertical slices, and track-local `Verify` commands. Put shared contracts in `Durable Decisions`.
 3. **Integration** (sequential, after merging all tracks): cross-track wiring, merge-conflict guidance if any, and the full `Verification (Definition of Done)`.
 
-In parallel mode, initialize per-track report skeletons at `reports/<track-id>.md` and `reports/integration.md` (using the same report structure below, scoped to each track's slices) instead of a single `report.md`.
+In parallel mode, initialize per-track report skeletons at `reports/<track-id>.md` and `reports/integration.md` (using the same report structure below, scoped to each track's slices) instead of a single `report.md`. Also ensure repo-root `.worktreeinclude` contains `.exec-plans/` (create it if missing, or append `.exec-plans/` without altering existing lines); if `.worktreeinclude` was newly created and is not already ignored by Git, append `.worktreeinclude` to `.git/info/exclude` so it does not pollute `git status`.
 
 ### `report.md` skeleton
 
@@ -102,7 +102,7 @@ Confirm the plan and report file(s) exist under `.exec-plans/<YYYYMMDD>-<slug>/`
 ```
 
 - **Parallel tracks**:
-  - Remind the user that `.exec-plans/` is git-ignored, so isolated worktrees will not contain it unless synced via repo-root `.worktreeinclude` (containing `.exec-plans/`) or copied manually. If a `Foundation` stage exists, note that it must be completed and committed on the base branch first.
+  - Confirm repo-root `.worktreeinclude` includes `.exec-plans/` (for manual `git worktree add`, note that `.exec-plans/` must still be copied or read from the main checkout). If a `Foundation` stage exists, note that it must be completed and committed on the base branch first.
   - Provide one copy-paste prompt per parallel track:
 
 ```text
