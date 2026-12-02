@@ -20,17 +20,18 @@ Implement `.exec-plans/<YYYYMMDD>-<slug>/plan.md` accurately while exercising so
 
 ### Parallel track & isolated worktree rules
 
-Apply these rules only when executing a parallel track or the post-track `Integration` stage:
+Apply these rules when executing inside an isolated worktree (single-track, parallel track, or post-track `Integration`):
 
+- **Worktree discipline (all roles)**:
+  - Respect the worktree's current Git branch or detached `HEAD`—never switch to or alter the main checkout branch.
+  - Commit verified changes inside the current worktree using the repository's commit conventions (describing the actual code/feature change rather than internal plan/orchestration labels) so the coordinator can rebase and land the branch cleanly.
 - **Parallel track**:
   - Center your changes in the track's `Primary Ownership` to avoid duplicating or colliding with another track's feature logic.
   - When a small edit to a shared file or another track's file is genuinely needed to compile or pass verification, make the minimal additive change rather than stopping with `BLOCKED`, and flag it explicitly in your final reply so `Integration` can reconcile any overlap cleanly.
-  - Respect the worktree's current Git state (including detached `HEAD`)—do not switch to or alter the main checkout branch.
   - Run the track's scoped `Verify` commands. Once passing, commit the track's changes in the current worktree and deliver a concise structured handoff in your final reply: **branch name or commit SHA**, **changed files** (calling out any edits outside `Primary Ownership`), **material decisions or surprises**, and **verification results**. (Do not rely on git-ignored files inside `.exec-plans/` to carry handoff state out of an isolated worktree.)
 - **Integration stage**:
-  - Run in the target branch checkout (or a single dedicated integration worktree if the local checkout has unrelated work).
-  - Integrate the reported track commits (preferring clean linear history via `cherry-pick` or fast-forward when practical, or `merge` when appropriate), reconcile any overlapping or spillover edits in line with `Durable Decisions`, finish remaining `Integration` slices and cross-track wiring, run the full `Verification (Definition of Done)`, and record final outcomes in `report.md`.
-- **Commit naming**: describe the actual code or feature change using the repository's commit conventions rather than internal plan/orchestration labels.
+  - Run in a dedicated integration worktree (`exec/<task-id>/integrate`) by default (or in a clean target-branch checkout only during manual single-session execution).
+  - Integrate the reported track commits (preferring clean linear history via `cherry-pick` or fast-forward when practical, or `merge` when appropriate), reconcile any overlapping or spillover edits in line with `Durable Decisions`, finish remaining `Integration` slices and cross-track wiring, commit the integrated result, run the full `Verification (Definition of Done)`, and record final outcomes in `report.md`.
 
 ## 3. Verify and report
 
@@ -40,6 +41,6 @@ Apply these rules only when executing a parallel track or the post-track `Integr
   - Exact verification commands run and their observed outcomes (pass/fail, counts, or key output).
   - Any remaining gaps, caveats, or follow-up items.
 - Set `Status: DONE` in `report.md` only when every assigned deliverable is complete and every required check has fresh passing evidence. Otherwise set `IN_PROGRESS` or `BLOCKED` and state the exact gap.
-- Create commits only if the user or `plan.md` explicitly requested them, or when completing a parallel track inside an isolated worktree for handoff to a merge session.
+- Create commits only if the user or `plan.md` explicitly requested them, or when running inside an isolated worktree (single-track, parallel track, or `Integration`) for handoff and landing.
 
 Completion requires `plan.md` unmodified, every assigned deliverable and verification command accounted for (in `report.md` for single-track/`Integration`, or in the handoff reply for a parallel track), and a concise final summary stating status, changed files, verification results, and—for parallel tracks—branch name or commit SHA plus any edits outside `Primary Ownership`.

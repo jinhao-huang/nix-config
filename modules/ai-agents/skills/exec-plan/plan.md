@@ -6,6 +6,14 @@ Produce a self-contained execution contract in `.exec-plans/<YYYYMMDD>-<slug>/pl
 
 - Resolve material ambiguities before writing. When key decisions remain open, load and follow the [grilling skill](../grilling/SKILL.md).
 - Investigate discoverable facts directly: read repository instructions (`AGENTS.md`, `CLAUDE.md`), key target files, callers, conventions/idioms, and real validation commands.
+- **Check concurrent plans and active worktrees** before finalizing the plan:
+  - Inspect all non-`DONE` directories under `.exec-plans/*/` (`plan.md` and `report.md`) and run `git worktree list`, cross-referencing the `exec/<task-id>/<role>` naming contract from [SKILL.md](SKILL.md):
+    - **Active**: a `READY` / `IN_PROGRESS` / `BLOCKED` plan with matching `exec/<task-id>/*` worktree(s) (or a freshly prepared `READY` plan), plus any external non-`exec/*` worktree.
+    - **Stale / orphan**: an `IN_PROGRESS` plan with no matching `exec/<task-id>/*` worktree (likely abandoned—mention to the user without blocking blindly), or an `exec/<task-id>/*` worktree whose plan is `DONE` or removed (leftover orphan—flag for cleanup).
+  - Handle overlaps by severity:
+    - **Disjoint**: proceed normally.
+    - **Adjacent / shared glue**: add a brief `Concurrent Plans` note under `Codebase Context & Touchpoints` naming the sibling task and its active area so the executor avoids opportunistic refactors there.
+    - **Heavy core or contract overlap**: warn the user during planning and propose options (serialize after the active plan lands, narrow/split boundaries, or merge into one plan).
 - Keep implementation source files untouched during planning, unless the user explicitly approves committing a minimal shared contract stub on the base branch to accelerate parallel worktrees (see Parallel tracks).
 
 ## 2. Write the task directory
@@ -103,7 +111,7 @@ Initialize sibling `report.md` so the executor (or `Integration` pass) writes in
 Confirm `plan.md` and `report.md` exist under `.exec-plans/<YYYYMMDD>-<slug>/` and no unauthorized implementation files were modified. Reply with:
 
 1. A brief summary of deliverables, durable decisions, and clickable paths to `plan.md` and `report.md`.
-2. A short note inviting the user to review the plan and either ask this session to dispatch execution directly via a worker CLI (following [dispatch.md](dispatch.md)) or run it manually using the copy-paste prompt(s) below.
+2. A short note inviting the user to review the plan and either ask this session to dispatch execution directly via a worker CLI (following [dispatch.md](dispatch.md)—they can name the CLI and model/profile or "default" in one message to launch immediately; for parallel tracks with noticeably uneven complexity, include a one-line complexity hint per track) or run it manually using the copy-paste prompt(s) below.
 3. Copy-paste prompt(s) in Simplified Chinese ready for fresh executor session(s):
 
 - **Default (single-track)**:
@@ -120,10 +128,10 @@ Confirm `plan.md` and `report.md` exist under `.exec-plans/<YYYYMMDD>-<slug>/` a
 请执行 .exec-plans/<YYYYMMDD>-<slug>/plan.md 中的 <track-id>（以本轨 Primary Ownership 为主责区；若需少量触及共享或其他文件以跑通验证，请保持最小增量改动并在回复中注明）。验收通过后在当前 worktree 提交本轨改动，并在回复中给出分支名或 commit SHA、改动文件（标出主责区外改动）、关键决策及验证摘要。
 ```
 
-  - Provide one copy-paste prompt for the integration/merge session (run in the local checkout on the target branch by default, or in a single dedicated integration worktree if the local checkout has unrelated uncommitted work):
+  - Provide one copy-paste prompt for the integration/merge session (run in a dedicated integration worktree `exec/<task-id>/integrate` by default, or in a clean local target-branch checkout for single-session manual runs):
 
 ```text
-请在当前目标分支中整合 .exec-plans/<YYYYMMDD>-<slug>/plan.md 各并行轨道的提交（<track-id>: <分支名或 commit SHA>），处理合并重叠与跨轨接线、运行全部 Definition of Done 校验，并更新 .exec-plans/<YYYYMMDD>-<slug>/report.md。提交或合并信息请按实际代码改动规范命名。
+请在当前集成工作区（或目标分支）中整合 .exec-plans/<YYYYMMDD>-<slug>/plan.md 各并行轨道的提交（<track-id>: <分支名或 commit SHA>），处理合并重叠与跨轨接线、运行全部 Definition of Done 校验，并更新 .exec-plans/<YYYYMMDD>-<slug>/report.md。提交或合并信息请按实际代码改动规范命名。
 ```
 
 This branch is complete when `plan.md` is self-contained, `report.md` is initialized, and the handoff prompt(s) are delivered.

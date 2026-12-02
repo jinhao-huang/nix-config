@@ -9,11 +9,20 @@ Coordinate planning, execution, and review across separate agent sessions throug
 
 ## Shared contract
 
-Each task directory holds:
+Each task lives under `.exec-plans/<task-id>/` (where `<task-id>` is `<YYYYMMDD>-<slug>`) and holds:
 
 - `plan.md`: Self-contained execution contract authored by the planner. Treat hard constraints as read-only during execution, and suggested slices/touchpoints as the default implementation path.
 - `report.md`: Living execution log maintained by the executor (`Progress`, `Surprises & Discoveries`, `Decision Log`, `Outcomes & Retrospective`). In parallel-track plans, individual tracks hand off via their worktree commit and final reply; `report.md` records the combined `Integration` pass.
 - `review.md`: Optional revision list authored by the reviewer when follow-up fixes are required.
+
+### Worktree and concurrency contract
+
+When execution runs in isolated Git worktrees, bind every worktree bidirectionally to `<task-id>`:
+
+- **Branch (primary identifier)**: `exec/<task-id>/<role>`, where `<role>` is `task` (single-track), `<track-id>` (parallel track), or `integrate` (parallel integration).
+- **Worktree path**: `${XDG_STATE_HOME:-~/.local/state}/exec-plans/worktrees/<repo>/<task-id>/<role>` (use sibling `../<repo>.worktrees/<task-id>/<role>` only when cross-filesystem or relative sibling-repo layout requires it).
+
+Non-`DONE` directories under `.exec-plans/` together with `git worktree list` serve as the repo-local concurrency board so parallel sessions can spot overlapping work, stale plans, and leftover worktrees.
 
 Keep headings, status tokens (`READY`, `NOT_STARTED`, `IN_PROGRESS`, `DONE`, `BLOCKED`), paths, and commands in English. Write explanatory prose in the active conversation language.
 
