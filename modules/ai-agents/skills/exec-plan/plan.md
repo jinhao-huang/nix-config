@@ -5,8 +5,8 @@ Produce a self-contained execution contract in `.exec-plans/<YYYYMMDD>-<slug>/pl
 ## 1. Settle requirements and ground truth
 
 - Resolve material ambiguities before writing. When key decisions remain open, load and follow the [grilling skill](../grilling/SKILL.md).
-- Investigate discoverable facts directly: read repository instructions (`AGENTS.md`, `CLAUDE.md`), exact target files, callers, conventions, and real validation commands.
-- Keep implementation source files untouched during planning.
+- Investigate discoverable facts directly: read repository instructions (`AGENTS.md`, `CLAUDE.md`), key target files, callers, conventions/idioms, and real validation commands.
+- Keep implementation source files untouched during planning, unless the user explicitly approves committing a minimal shared contract stub on the base branch to accelerate parallel worktrees (see Parallel tracks).
 
 ## 2. Write the task directory
 
@@ -14,13 +14,12 @@ Once the design is settled (or when the user asks to write the plan), create `.e
 
 ### `plan.md` structure
 
-Write for an executor with zero memory of this conversation:
+Separate **hard constraints** (`Purpose & Big Picture`, `Durable Decisions`, `Non-Goals`, `Verification`) from the **default implementation path** (`Codebase Context & Touchpoints`, `Suggested Vertical Slices`). Write for an executor with zero memory of this conversation:
 
 ```markdown
 # Plan: <Short Action Title>
 
 - Status: READY
-- Scope: `<exact files, directories, or modules allowed to change>`
 - Non-Goals: `<explicit areas, behaviors, or refactors to leave untouched>`
 
 ## Purpose & Big Picture
@@ -29,11 +28,17 @@ Write for an executor with zero memory of this conversation:
 
 ## Durable Decisions
 
-- <Locked architectural invariants, interfaces, data shapes, or constraints that must not drift.>
+- <Hard invariants only: user-confirmed product/architecture choices and cross-track interface contracts. Leave internal implementation details to the executor.>
 
-## Vertical Slices
+## Codebase Context & Touchpoints
 
-1. **<Slice title>**: <End-to-end verifiable change with exact file paths and concrete behavior.>
+- `<file or directory path>`: <role, existing pattern/idiom to follow, or gotcha uncovered during planning>
+
+## Suggested Vertical Slices (Default Path)
+
+Follow this default path unless the codebase reveals a cleaner or necessary adjustment; record material deviations in `Decision Log`.
+
+1. **<Slice title>**: <End-to-end verifiable deliverable, expected files, and concrete behavior.>
    - Verify: `<command or check for this slice>`
 2. **<Slice title>**: ...
 
@@ -45,24 +50,29 @@ Run and pass all checks before marking `DONE`:
 
 ## Executor Rules
 
-- Treat `plan.md` as read-only; write all progress, deviations, and evidence to sibling `report.md`.
+- Treat `plan.md` as read-only; record progress, material deviations, and evidence in sibling `report.md`.
 ```
 
-Prefer **vertical slices** (tracer bullets that cut cleanly through the affected layers and verify independently) over horizontal layer-by-layer task lists.
+Prefer **vertical slices** (tracer bullets that cut cleanly through the affected layers and verify independently) over horizontal layer-by-layer task lists. Make `Codebase Context & Touchpoints` and `Suggested Vertical Slices` concrete enough that a lighter model can follow them straight through without wandering, while keeping internal design open to better engineering choices.
 
 ### Parallel tracks (optional, for large plans)
 
-Keep the default single-track layout (`plan.md` + `report.md`) for small and medium tasks. Switch to parallel tracks only when a large plan splits cleanly into independent modules with **disjoint file ownership**:
+Keep the default single-track layout (`plan.md` + `report.md`) for small and medium tasks. Switch to parallel tracks when a large plan splits cleanly into independent features or modules that can run concurrently in isolated worktrees:
 
-1. **Foundation** (optional, sequential): shared types, schemas, interfaces, or scaffolding that parallel tracks depend on. Complete and commit this stage on the base branch before creating parallel worktrees.
-2. **Parallel Tracks** (`track-a`, `track-b`, ...): for each track, specify an exclusive `Owned Scope` (no overlapping files across tracks), concrete vertical slices, and track-local `Verify` commands. Put shared contracts in `Durable Decisions`.
-3. **Integration** (sequential, after merging all tracks): cross-track wiring, merge-conflict guidance if any, and the full `Verification (Definition of Done)`.
+1. **Default to zero `Foundation` (contract-first)**: Lock shared interfaces, data shapes, and path conventions in `Durable Decisions` so parallel tracks can launch immediately against the agreed contract—using minimal local stubs where needed and leaving shared glue/wiring to `Integration`.
+   - Introduce a sequential `Foundation` stage **only** when heavy shared infrastructure (such as a database migration, build/dependency overhaul, or core runtime refactor) prevents tracks from building or testing their own logic.
+   - If parallel worktrees only need a tiny pure contract stub (types/interfaces with zero business logic) to compile, offer to land and commit that stub on the base branch right after plan approval rather than spinning up a separate `Foundation` session.
+2. **Parallel Tracks (`track-a`, `track-b`, ...)**: For each track, specify:
+   - `Primary Ownership`: the main module, directory, or feature responsibility this track owns (coordinate responsibility to avoid duplicate work or competing refactors—not a rigid file whitelist).
+   - `Codebase Context & Touchpoints` and `Suggested Vertical Slices (Default Path)` for that track.
+   - Scoped track-local `Verify` commands that pass independently of unmerged sibling tracks (defer full cross-module checks to `Integration`).
+3. **Integration** (sequential, after all tracks commit): merge track commits, reconcile any overlapping or spillover edits in line with `Durable Decisions`, finish cross-track wiring, and run the full `Verification (Definition of Done)`.
 
-In parallel mode, initialize per-track report skeletons at `reports/<track-id>.md` and `reports/integration.md` (using the same report structure below, scoped to each track's slices) instead of a single `report.md`. Also ensure repo-root `.worktreeinclude` contains `.exec-plans/` (create it if missing, or append `.exec-plans/` without altering existing lines); if `.worktreeinclude` was newly created and is not already ignored by Git, append `.worktreeinclude` to `.git/info/exclude` so it does not pollute `git status`.
+In parallel mode, still initialize a single `report.md` (scoped to track integration and final DoD; parallel tracks hand off via their worktree commit and final reply rather than isolated git-ignored report files). Ensure repo-root `.worktreeinclude` contains `.exec-plans/` (create it if missing, or append `.exec-plans/` without altering existing lines); if `.worktreeinclude` was newly created and is not already ignored by Git, append `.worktreeinclude` to `.git/info/exclude` so it does not pollute `git status`.
 
 ### `report.md` skeleton
 
-Initialize sibling `report.md` so the executor writes into a consistent structure:
+Initialize sibling `report.md` so the executor (or `Integration` pass) writes into a consistent structure:
 
 ```markdown
 # Execution Report: <Short Action Title>
@@ -72,7 +82,7 @@ Initialize sibling `report.md` so the executor writes into a consistent structur
 
 ## Progress
 
-- [ ] 1. <Slice 1 title>
+- [ ] 1. <Slice 1 title (or Track / Integration item)>
 - [ ] 2. <Slice 2 title>
 
 ## Surprises & Discoveries
@@ -90,29 +100,29 @@ Initialize sibling `report.md` so the executor writes into a consistent structur
 
 ## 3. Handoff to the user
 
-Confirm the plan and report file(s) exist under `.exec-plans/<YYYYMMDD>-<slug>/` and no implementation files were modified. Reply with:
+Confirm `plan.md` and `report.md` exist under `.exec-plans/<YYYYMMDD>-<slug>/` and no unauthorized implementation files were modified. Reply with:
 
-1. A brief summary of scope, durable decisions, and clickable paths to `plan.md` and the initialized report file(s).
+1. A brief summary of deliverables, durable decisions, and clickable paths to `plan.md` and `report.md`.
 2. Copy-paste prompt(s) in Simplified Chinese ready for fresh executor session(s):
 
 - **Default (single-track)**:
 
 ```text
-请执行 .exec-plans/<YYYYMMDD>-<slug>/plan.md，并在执行过程中更新 .exec-plans/<YYYYMMDD>-<slug>/report.md。
+请执行 .exec-plans/<YYYYMMDD>-<slug>/plan.md，并在执行过程中维护 .exec-plans/<YYYYMMDD>-<slug>/report.md。
 ```
 
 - **Parallel tracks**:
-  - Confirm repo-root `.worktreeinclude` includes `.exec-plans/` (for manual `git worktree add`, note that `.exec-plans/` must still be copied or read from the main checkout). If a `Foundation` stage exists, note that it must be completed and committed on the base branch first.
+  - Confirm repo-root `.worktreeinclude` includes `.exec-plans/` (for manual `git worktree add`, note that `.exec-plans/` must still be copied or read from the main checkout). If a `Foundation` stage exists (or a contract stub needs landing first), state clearly what must be committed on the base branch before launching worktrees.
   - Provide one copy-paste prompt per parallel track:
 
 ```text
-请仅执行 .exec-plans/<YYYYMMDD>-<slug>/plan.md 中的 <track-id>（严格限定在该轨 Owned Scope 内），在当前 worktree 中更新 .exec-plans/<YYYYMMDD>-<slug>/reports/<track-id>.md；验收通过后在当前 worktree 提交本轨改动，并在回复中给出分支名或 commit SHA 及精简结果摘要。
+请执行 .exec-plans/<YYYYMMDD>-<slug>/plan.md 中的 <track-id>（以本轨 Primary Ownership 为主责区；若需少量触及共享或其他文件以跑通验证，请保持最小增量改动并在回复中注明）。验收通过后在当前 worktree 提交本轨改动，并在回复中给出分支名或 commit SHA、改动文件（标出主责区外改动）、关键决策及验证摘要。
 ```
 
   - Provide one copy-paste prompt for the integration/merge session (run in the local checkout on the target branch by default, or in a single dedicated integration worktree if the local checkout has unrelated uncommitted work):
 
 ```text
-请在当前目标分支中整合 .exec-plans/<YYYYMMDD>-<slug>/plan.md 各并行轨道的提交（<track-id>: <分支名或 commit SHA>），完成 Integration 阶段并运行全部 Definition of Done 校验，最后更新 .exec-plans/<YYYYMMDD>-<slug>/reports/integration.md。提交或合并信息请按实际代码改动规范命名，不要出现 wave/track/slice 等内部任务代号。
+请在当前目标分支中整合 .exec-plans/<YYYYMMDD>-<slug>/plan.md 各并行轨道的提交（<track-id>: <分支名或 commit SHA>），处理合并重叠与跨轨接线、运行全部 Definition of Done 校验，并更新 .exec-plans/<YYYYMMDD>-<slug>/report.md。提交或合并信息请按实际代码改动规范命名。
 ```
 
-This branch is complete when `plan.md` is self-contained, report file(s) are initialized, and the handoff prompt(s) are delivered.
+This branch is complete when `plan.md` is self-contained, `report.md` is initialized, and the handoff prompt(s) are delivered.

@@ -1,40 +1,45 @@
 # Execute Branch
 
-Implement `.exec-plans/<YYYYMMDD>-<slug>/plan.md` accurately while keeping its execution report (`report.md`, or `reports/<track-id>.md` / `reports/integration.md` in parallel mode) up to date with verifiable evidence.
+Implement `.exec-plans/<YYYYMMDD>-<slug>/plan.md` accurately while exercising sound engineering judgment and delivering fresh verification evidence.
 
 ## 1. Establish baseline
 
-- Read the target `plan.md`, the active report file (`report.md`, `reports/<track-id>.md`, or `reports/integration.md`), and sibling `review.md` if present (a revision pass addresses `review.md` while honoring `plan.md`).
+- Read the target `plan.md`, sibling `report.md` (for single-track or `Integration` passes), and sibling `review.md` if present (a revision pass addresses `review.md` while honoring `plan.md`).
 - Read applicable repository guidelines (`AGENTS.md`, `CLAUDE.md`) for the touched paths.
 - Inspect `git status --short` before editing and preserve unrelated working-tree changes.
-- Update the active report file to `Status: IN_PROGRESS`.
+- For single-track or `Integration` passes, set `report.md` to `Status: IN_PROGRESS`.
 
-## 2. Implement slice by slice
+## 2. Implement with judgment
 
-- Treat `plan.md` as a **read-only contract**.
-- Execute the assigned vertical slices in order, staying strictly within `Scope` (or the assigned track's `Owned Scope` in parallel mode), `Non-Goals`, and `Durable Decisions`.
-- After each slice (and at every pause point), update `Progress` checkboxes in the active report file.
-- Record unexpected codebase behavior, constraints, or bugs under `Surprises & Discoveries` as `Observation` + concise `Evidence` (command output, error snippet, or file/line).
-- Record any implementation tradeoff or minor adjustment under `Decision Log` as `Decision` + `Rationale` + `Date`.
-- When a requirement in `plan.md` is impossible, contradictory, or requires a material scope or interface change, stop rather than improvising: set `Status: BLOCKED` in the active report file, document the blocker with evidence, and report back.
-- Keep verification intact: preserve existing tests and Definition of Done commands as written rather than deleting, skipping, or weakening them to force a pass.
+- Treat `plan.md` as **read-only**. Honor its hard constraints: `Purpose & Big Picture`, `Durable Decisions`, `Non-Goals`, and `Verification (Definition of Done)`.
+- Treat `Codebase Context & Touchpoints` and `Suggested Vertical Slices` as the **default implementation path**: follow them unless the actual codebase reveals a cleaner structure or an unforeseen dependency. Touch adjacent files when genuinely needed to deliver the goal cleanly (callers, exports, types, fixtures, config) while respecting `Non-Goals`.
+- **Solve local surprises autonomously**: handle unlisted files, minor internal signature adjustments, or local idioms without pausing for permission. Record material deviations under `Decision Log` (`Decision` + `Rationale`) and unexpected codebase constraints or bugs under `Surprises & Discoveries` (`Observation` + concise `Evidence`).
+- **Reserve `BLOCKED` for real stops**: stop and report `BLOCKED` (updating `Status: BLOCKED` in `report.md` for single-track/`Integration` passes) only when a requirement is genuinely impossible or contradictory, requires breaking a `Durable Decision` (especially a cross-track contract) or `Non-Goal`, or carries an irreversible / high-blast-radius external impact. Document the blocker with concrete evidence and report back.
+- **Verification integrity**: run `Verification (Definition of Done)` commands as specified, and never delete, skip, or weaken tests to hide a failure. When planned behavior changes intentionally obsolete existing test assertions, update those tests to match the new behavior and note the update in your report/summary.
+- **Report hygiene (single-track / Integration)**: update `Progress` checkboxes in `report.md` at meaningful milestones, pauses, and completion.
 
 ### Parallel track & isolated worktree rules
 
 Apply these rules only when executing a parallel track or the post-track `Integration` stage:
 
-- **Parallel track**: stay strictly inside the track's `Owned Scope` and write only to `reports/<track-id>.md`. Respect the worktree's current Git state (including detached `HEAD`)—do not switch to or alter the main checkout branch. Once track-local checks pass, commit the track's changes in the current worktree (so a later merge session can integrate them cleanly regardless of detached `HEAD`) and include the **branch name or commit SHA**, changed files, and concise verification summary in your final reply, since git-ignored report files in an isolated worktree may not be synced back automatically.
-- **Integration stage**: run in the target branch checkout (or a single dedicated integration worktree if the local checkout has unrelated work). Integrate the reported track commits (preferring clean linear history via `cherry-pick` or fast-forward when practical, or `merge` when appropriate), resolve any conflicts in line with `plan.md`'s `Durable Decisions`, finish any remaining `Integration` slices, run the full `Verification (Definition of Done)`, and record outcomes in `reports/integration.md`.
-- **Commit naming**: describe the actual code or feature change using the repository's commit conventions—never use internal plan/orchestration labels (such as `Merge wave 1`, `track-a`, `slice 2`, or `exec-plan`) in commit or merge messages.
+- **Parallel track**:
+  - Center your changes in the track's `Primary Ownership` to avoid duplicating or colliding with another track's feature logic.
+  - When a small edit to a shared file or another track's file is genuinely needed to compile or pass verification, make the minimal additive change rather than stopping with `BLOCKED`, and flag it explicitly in your final reply so `Integration` can reconcile any overlap cleanly.
+  - Respect the worktree's current Git state (including detached `HEAD`)—do not switch to or alter the main checkout branch.
+  - Run the track's scoped `Verify` commands. Once passing, commit the track's changes in the current worktree and deliver a concise structured handoff in your final reply: **branch name or commit SHA**, **changed files** (calling out any edits outside `Primary Ownership`), **material decisions or surprises**, and **verification results**. (Do not rely on git-ignored files inside `.exec-plans/` to carry handoff state out of an isolated worktree.)
+- **Integration stage**:
+  - Run in the target branch checkout (or a single dedicated integration worktree if the local checkout has unrelated work).
+  - Integrate the reported track commits (preferring clean linear history via `cherry-pick` or fast-forward when practical, or `merge` when appropriate), reconcile any overlapping or spillover edits in line with `Durable Decisions`, finish remaining `Integration` slices and cross-track wiring, run the full `Verification (Definition of Done)`, and record final outcomes in `report.md`.
+- **Commit naming**: describe the actual code or feature change using the repository's commit conventions rather than internal plan/orchestration labels.
 
 ## 3. Verify and report
 
-- Run every applicable verification command: track-local `Verify` commands for a parallel track, or every command in `Verification (Definition of Done)` for single-track and `Integration` passes.
-- Record under `Outcomes & Retrospective` in the active report file:
+- Run every applicable verification command: scoped track-local `Verify` commands for a parallel track, or every command in `Verification (Definition of Done)` for single-track and `Integration` passes.
+- For single-track and `Integration` passes, record under `Outcomes & Retrospective` in `report.md`:
   - Concise summary of changed files and delivered behavior against `Purpose & Big Picture`.
   - Exact verification commands run and their observed outcomes (pass/fail, counts, or key output).
   - Any remaining gaps, caveats, or follow-up items.
-- Set `Status: DONE` in the active report file only when every assigned slice is complete and every required check has fresh passing evidence. Otherwise set `IN_PROGRESS` or `BLOCKED` and state the exact gap.
+- Set `Status: DONE` in `report.md` only when every assigned deliverable is complete and every required check has fresh passing evidence. Otherwise set `IN_PROGRESS` or `BLOCKED` and state the exact gap.
 - Create commits only if the user or `plan.md` explicitly requested them, or when completing a parallel track inside an isolated worktree for handoff to a merge session.
 
-Completion requires `plan.md` unmodified, every assigned slice and verification command accounted for in the active report file, and a concise final summary stating status, changed files, verification results (plus branch name or commit SHA for parallel tracks).
+Completion requires `plan.md` unmodified, every assigned deliverable and verification command accounted for (in `report.md` for single-track/`Integration`, or in the handoff reply for a parallel track), and a concise final summary stating status, changed files, verification results, and—for parallel tracks—branch name or commit SHA plus any edits outside `Primary Ownership`.
