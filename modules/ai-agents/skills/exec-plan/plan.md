@@ -103,7 +103,8 @@ Initialize sibling `report.md` so the executor (or `Integration` pass) writes in
 Confirm `plan.md` and `report.md` exist under `.exec-plans/<YYYYMMDD>-<slug>/` and no unauthorized implementation files were modified. Reply with:
 
 1. A brief summary of deliverables, durable decisions, and clickable paths to `plan.md` and `report.md`.
-2. Copy-paste prompt(s) in Simplified Chinese ready for fresh executor session(s):
+2. A short note inviting the user to review the plan and either ask this session to dispatch execution directly via a worker CLI (following [dispatch.md](dispatch.md)) or run it manually using the copy-paste prompt(s) below.
+3. Copy-paste prompt(s) in Simplified Chinese ready for fresh executor session(s):
 
 - **Default (single-track)**:
 

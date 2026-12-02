@@ -1,6 +1,6 @@
 ---
 name: exec-plan
-description: Coordinate cross-agent execution plans under `.exec-plans/<YYYYMMDD>-<slug>/`. Use when writing a self-contained plan for another agent (such as Codex) to execute, executing an existing `.exec-plans/` plan and recording progress in `report.md`, or reviewing progress and completed work against `plan.md`, `report.md`, and `git diff`.
+description: Coordinate cross-agent execution plans under `.exec-plans/<YYYYMMDD>-<slug>/`. Use when writing a self-contained plan for another agent to execute, dispatching an approved plan to external worker CLIs (single-track or parallel worktrees), executing an existing `.exec-plans/` plan and recording progress in `report.md`, or reviewing progress and completed work against `plan.md`, `report.md`, and `git diff`.
 ---
 
 # Execution Plan Handoff
@@ -23,6 +23,7 @@ For compacting a conversation into a temporary session summary instead of runnin
 
 Read only the branch matching the current request:
 
-- **Plan** (draft or finalize an execution plan for another agent): read [plan.md](plan.md).
-- **Execute** (implement an existing `.exec-plans/` plan and update `report.md`): read [execute.md](execute.md).
+- **Plan** (draft or finalize an execution plan): read [plan.md](plan.md).
+- **Dispatch** (orchestrate execution via an external worker CLI, including worktrees, parallel runs, review/revision, and integration): read [dispatch.md](dispatch.md).
+- **Execute** (implement an existing `.exec-plans/` plan directly in the current session and update `report.md`): read [execute.md](execute.md).
 - **Review** (check execution progress or verify completed work): read [review.md](review.md).
