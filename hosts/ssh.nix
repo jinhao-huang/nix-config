@@ -1,5 +1,7 @@
 { sshKeys }:
 let
+  tailnetDomain = "bison-agama.ts.net";
+  tailnetHost = name: "${name}.${tailnetDomain}";
   identities = {
     personal.publicKey = sshKeys.personal;
     cas.publicKey = sshKeys.cas;
@@ -8,7 +10,7 @@ in
 {
   aliyun-ecs = {
     settings = {
-      HostName = "aliyun-ecs.bison-agama.ts.net";
+      HostName = tailnetHost "aliyun-ecs";
       User = "jinhaohuang";
       Port = 22;
       RemoteForward = [
@@ -32,7 +34,7 @@ in
 
   fn-evo2 = {
     settings = {
-      HostName = "fn-evo2.bison-agama.ts.net";
+      HostName = tailnetHost "fn-evo2";
       User = "jinhaohuang";
       Port = 22;
     };
@@ -40,7 +42,7 @@ in
 
   mac-mini = {
     settings = {
-      HostName = "mac-mini.bison-agama.ts.net";
+      HostName = tailnetHost "mac-mini";
       User = "jinhaohuang";
       Port = 22;
     };
@@ -48,7 +50,7 @@ in
 
   macbook-air = {
     settings = {
-      HostName = "macbook-air.bison-agama.ts.net";
+      HostName = tailnetHost "macbook-air";
       User = "jinhaohuang";
       Port = 22;
     };
@@ -58,7 +60,7 @@ in
     identity = identities.cas;
 
     settings = {
-      HostName = "iscas-r750xa.bison-agama.ts.net";
+      HostName = tailnetHost "iscas-r750xa";
       User = "huangjh";
       Port = 22;
     };
