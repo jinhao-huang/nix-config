@@ -12,6 +12,23 @@ let
   hermesHttpsPort = hermesConstants.dashboardHttpsPort;
   hermesUrl = "https://${host.tailnetHost}:${toString hermesHttpsPort}";
   hermesTarget = "http://127.0.0.1:${toString hermes.backend.port}";
+  langfuse = host.langfuse or { };
+  serveLangfuse = host ? tailnetHost && (langfuse.enable or false);
+  langfuseHttpsPort = langfuse.httpsPort or 3000;
+  langfuseBackendPort = langfuse.backendPort or 13000;
+  langfuseTarget = "http://127.0.0.1:${toString langfuseBackendPort}";
+  langfuseServeGuard = pkgs.writeShellApplication {
+    name = "serve-healthy-langfuse";
+    text = ''
+      if ! ${lib.getExe pkgs.curl} --fail --silent --max-time 3 --noproxy '*' \
+          ${lib.escapeShellArg "${langfuseTarget}/api/public/health"} \
+          | ${lib.getExe pkgs.jq} -e '.status == "OK"' >/dev/null; then
+        echo "Tailscale Serve is waiting for Langfuse on ${langfuseTarget}." >&2
+        exit 1
+      fi
+      exec "$@"
+    '';
+  };
   ensureLinger = pkgs.writeShellApplication {
     name = "ensure-user-linger";
     runtimeInputs = [
@@ -30,6 +47,7 @@ let
           config.modules.deepseek-harness.service.proxyPort
         ]
     ++ lib.optional (hermes.enable && hermes.backend.mode != "none") hermes.backend.port
+    ++ lib.optional serveLangfuse langfuseBackendPort
     ++ lib.optionals config.modules.tailscale.enable (
       map (entry: entry.httpsPort) (lib.attrValues config.modules.tailscale.serve)
     );
@@ -128,6 +146,11 @@ in
           url = hermesUrl;
           target = hermesTarget;
         };
+      };
+      langfuse = lib.mkIf serveLangfuse {
+        httpsPort = langfuseHttpsPort;
+        target = langfuseTarget;
+        guard = langfuseServeGuard;
       };
     };
   };

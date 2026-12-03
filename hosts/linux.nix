@@ -16,6 +16,11 @@
       enable = true;
       backend.mode = "dashboard";
     };
+    langfuse = {
+      enable = true;
+      httpsPort = 3000;
+      backendPort = 13000;
+    };
     singBox = {
       listenPort = 21009;
       subscription.requestFile = "${homeDirectory}/.config/sing-box/subscription.curl";

@@ -143,3 +143,16 @@ Check ingress with `tailscale-user serve status` and:
 ```sh
 systemctl --user status deepseek-harness deepseek-harness-proxy tailscale-serve-deepseek-harness
 ```
+
+## Langfuse
+
+When `langfuse.enable` is set in [hosts/linux.nix](../hosts/linux.nix), Home
+Manager publishes the loopback Docker Compose service over Tailscale Serve
+HTTPS once its `/api/public/health` endpoint reports `OK`. Allow intended peers
+to reach the configured `httpsPort` (default `3000`) in the tailnet policy and
+restrict direct access to `backendPort` (default `13000`).
+
+```sh
+systemctl --user status tailscale-serve-langfuse
+tailscale-user serve status
+```
