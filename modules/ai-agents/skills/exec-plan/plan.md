@@ -76,7 +76,7 @@ Keep the default single-track layout (`plan.md` + `report.md`) for small and med
    - Scoped track-local `Verify` commands that pass independently of unmerged sibling tracks (defer full cross-module checks to `Integration`).
 3. **Integration** (sequential, after all tracks commit): merge track commits, reconcile any overlapping or spillover edits in line with `Durable Decisions`, finish cross-track wiring, and run the full `Verification (Definition of Done)`.
 
-In parallel mode, still initialize a single `report.md` (scoped to track integration and final DoD; parallel tracks hand off via their worktree commit and final reply rather than isolated git-ignored report files). Ensure repo-root `.worktreeinclude` contains `.exec-plans/` (create it if missing, or append `.exec-plans/` without altering existing lines); if `.worktreeinclude` was newly created and is not already ignored by Git, append `.worktreeinclude` to `.git/info/exclude` so it does not pollute `git status`.
+In parallel mode, still initialize a single `report.md` (scoped to track integration and final DoD; parallel tracks hand off via their worktree commit and structured reply rather than isolated git-ignored report files).
 
 ### `report.md` skeleton
 
@@ -106,32 +106,12 @@ Initialize sibling `report.md` so the executor (or `Integration` pass) writes in
 - Pending execution.
 ```
 
-## 3. Handoff to the user
+## 3. Handoff to dispatch
 
 Confirm `plan.md` and `report.md` exist under `.exec-plans/<YYYYMMDD>-<slug>/` and no unauthorized implementation files were modified. Reply with:
 
 1. A brief summary of deliverables, durable decisions, and clickable paths to `plan.md` and `report.md`.
-2. A short note inviting the user to review the plan and either ask this session to dispatch execution directly via a worker CLI (following [dispatch.md](dispatch.md)—they can name the CLI and model/profile or "default" in one message to launch immediately; for parallel tracks with noticeably uneven complexity, include a one-line complexity hint per track) or run it manually using the copy-paste prompt(s) below.
-3. Copy-paste prompt(s) in Simplified Chinese ready for fresh executor session(s):
+2. Any prerequisite `Foundation` stage or base-branch contract stub that must land before parallel worktrees branch off, plus a one-line complexity hint per track when parallel tracks have noticeably uneven complexity.
+3. A short invitation to review the plan and confirm dispatch (following [dispatch.md](dispatch.md)): note that the user can reply in one message naming the target backend (current harness or external worker CLI) and model/profile (or "default") to launch immediately.
 
-- **Default (single-track)**:
-
-```text
-请执行 .exec-plans/<YYYYMMDD>-<slug>/plan.md，并在执行过程中维护 .exec-plans/<YYYYMMDD>-<slug>/report.md。
-```
-
-- **Parallel tracks**:
-  - Confirm repo-root `.worktreeinclude` includes `.exec-plans/` (for manual `git worktree add`, note that `.exec-plans/` must still be copied or read from the main checkout). If a `Foundation` stage exists (or a contract stub needs landing first), state clearly what must be committed on the base branch before launching worktrees.
-  - Provide one copy-paste prompt per parallel track:
-
-```text
-请执行 .exec-plans/<YYYYMMDD>-<slug>/plan.md 中的 <track-id>（以本轨 Primary Ownership 为主责区；若需少量触及共享或其他文件以跑通验证，请保持最小增量改动并在回复中注明）。验收通过后在当前 worktree 提交本轨改动，并在回复中给出分支名或 commit SHA、改动文件（标出主责区外改动）、关键决策及验证摘要。
-```
-
-  - Provide one copy-paste prompt for the integration/merge session (run in a dedicated integration worktree `exec/<task-id>/integrate` by default, or in a clean local target-branch checkout for single-session manual runs):
-
-```text
-请在当前集成工作区（或目标分支）中整合 .exec-plans/<YYYYMMDD>-<slug>/plan.md 各并行轨道的提交（<track-id>: <分支名或 commit SHA>），处理合并重叠与跨轨接线、运行全部 Definition of Done 校验，并更新 .exec-plans/<YYYYMMDD>-<slug>/report.md。提交或合并信息请按实际代码改动规范命名。
-```
-
-This branch is complete when `plan.md` is self-contained, `report.md` is initialized, and the handoff prompt(s) are delivered.
+This branch is complete when `plan.md` is self-contained, `report.md` is initialized, and the plan summary and dispatch handoff are delivered.

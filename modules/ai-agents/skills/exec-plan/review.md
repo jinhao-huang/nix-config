@@ -7,7 +7,7 @@ Verify execution progress or completed work against objective repository state, 
 For the target `.exec-plans/<YYYYMMDD>-<slug>/` directory:
 
 1. Read `plan.md` (`Purpose & Big Picture`, `Non-Goals`, `Durable Decisions`, `Suggested Vertical Slices` / per-track `Primary Ownership`, `Verification`).
-2. Read `report.md` when present (for single-track or `Integration` passes), and any parallel-track handoff summary provided in the conversation.
+2. Read `report.md` when present (for single-track or `Integration` passes), and any worker handoff summary provided in the conversation.
 3. Inspect actual repository state: `git status --short`, tracked diff (`git diff HEAD`, `git diff <base>..HEAD`, or the target track commit), and relevant untracked files (`git ls-files --others --exclude-standard`).
 
 Keep implementation source files read-only during review unless the user explicitly asks you to fix them.
@@ -30,13 +30,7 @@ Keep implementation source files read-only during review unless the user explici
 
 ## 3. Deliver verdict
 
-- **Accepted**: report the verified status, summarize any accepted deviations from `Decision Log` or track handoffs, note any validation limits, and confirm `report.md` is `Status: DONE` (noting that `.exec-plans/<YYYYMMDD>-<slug>/` can be deleted once changes are committed).
-- **Needs revision**: write `.exec-plans/<YYYYMMDD>-<slug>/review.md` containing only confirmed findings (severity, file/line, violated requirement or standard, concrete fix, and required re-verification), and provide a single copy-paste prompt in Simplified Chinese for the next executor pass (when running under [dispatch.md](dispatch.md), send the revision pass directly to the worker instead of waiting on manual copy-paste):
-
-```text
-请在遵循 .exec-plans/<YYYYMMDD>-<slug>/plan.md 的前提下，逐项修复 .exec-plans/<YYYYMMDD>-<slug>/review.md 中的所有问题，并用新的验证结果更新 .exec-plans/<YYYYMMDD>-<slug>/report.md。
-```
-
-(When revising an unmerged task or parallel track inside an isolated worktree, adjust the prompt to commit the fixes in that worktree and reply with the updated commit SHA and verification summary.)
+- **Accepted**: report the verified status, summarize any accepted deviations from `Decision Log` or worker handoffs, note any validation limits, and confirm `report.md` is ready for (or marked) `Status: DONE` (noting that `.exec-plans/<YYYYMMDD>-<slug>/` can be deleted once changes are landed).
+- **Needs revision**: write `.exec-plans/<YYYYMMDD>-<slug>/review.md` containing only confirmed findings (severity, file/line, violated requirement or standard, concrete fix, and required re-verification), and return the actionable findings list so the dispatcher (following [dispatch.md](dispatch.md)) or active session can run the revision pass.
 
 Completion requires a verdict grounded in actual Git state and verification evidence, with every unrun check or residual gap stated plainly.

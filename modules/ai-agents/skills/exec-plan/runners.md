@@ -1,19 +1,51 @@
-# Worker CLI Runners Reference
+# Worker Backends & CLI Runners Reference
 
-Convenience lookup table mapping external worker CLIs to the six orchestration primitives used by [dispatch.md](dispatch.md). Treat this file as a cache, not an allowlist: for any unlisted CLI—or if an installed version changes flags—inspect `<cli> --help` directly.
+Convenience lookup cache mapping in-harness native backends and external worker CLIs to the six orchestration primitives used by [dispatch.md](dispatch.md). Treat this file as a cache, not an allowlist: for any unlisted harness or CLI—or when an installed version changes tools or flags—inspect active tool schemas or `<cli> --help` directly.
 
 ## Six orchestration primitives
 
-Map any worker CLI onto these six primitives before dispatching:
+Map any worker backend (native or external CLI) onto these six primitives before dispatching:
 
-1. **Non-interactive run**: execute a prompt to completion without a TUI.
-2. **Working directory**: bind execution to a target checkout or coordinator-created `git worktree`.
-3. **Permission / sandbox policy**: run non-interactively with workspace write access (avoid hanging on interactive approval prompts). Escalate beyond workspace-write only with user approval.
-4. **Structured capture**: isolate the final reply (output file or parsed JSON event) and capture a `session_id` / `thread_id` if exposed, keeping full logs out of coordinator context.
-5. **Session resume (optional)**: continue the same session non-interactively for review revisions, plus an interactive resume command for human takeover when needed.
-6. **Model / profile selection (optional)**: inspect the CLI's local default model/profile configuration (when readable) to show the user before dispatch, and pass model/profile/reasoning overrides without hardcoding model names in the skill.
+1. **Async isolated launch**: start a worker without a TUI blocking the coordinator (native spawn tool or headless CLI command).
+2. **Isolated worktree workspace**: harness-managed isolated worktree (`share`/`worktree`) or coordinator-created `git worktree` + working-directory flag, always committing onto branch `exec/<task-id>/<role>`.
+3. **Permission / sandbox policy**: workspace-write execution without hanging on interactive approval prompts (inherited automatically for native backends, explicit sandbox/approval flags for external CLIs). Escalate beyond workspace-write only with user approval.
+4. **Structured handoff capture**: direct return message + worker handle (native) or isolated final reply + log file + `session_id` (CLI), keeping noisy transcripts out of coordinator context.
+5. **Session resume / multi-turn revision (optional)**: native worker messaging/resume or CLI resume flag; fall back to a fresh pass in the same worktree if unavailable.
+6. **Model / profile selection (optional)**: inspect native model options or local CLI config when readable to show the active default before dispatch, and pass model/profile/reasoning overrides without hardcoding model names in core protocol docs.
 
-## Known CLIs
+## Known harness-native backends
+
+Use a harness-native backend for isolated execution **only** when its active agent-spawning tool provides isolated worktree/branch workspaces. When native subagents share the parent workspace without worktree isolation, route isolated and parallel runs to the External CLI Backend instead.
+
+### Codex (`spawn_agent`)
+
+- **Worktree isolation**: **Not supported**—`spawn_agent` shares the parent workspace.
+- **Routing rule**: Do not use `spawn_agent` for parallel tracks or concurrent multi-session isolation; use the External CLI entry (`codex exec -C <worktree>`) below instead. Reserve `spawn_agent` only for explicit single-track in-place runs with no concurrent sessions.
+
+### Antigravity
+
+- **Default lightweight (`invoke_subagent`)**:
+  - Launch with `TypeName: "self"`, `Workspace: "share"` (native git worktree sharing the repo object store), and confirmed `Model` tier (`inherit` / `pro` / `flash` / `flash_lite`).
+  - Revise via `send_message(Recipient=<conversationId>, Message=...)`.
+  - Clean up **after** landing via `manage_subagents(Action: "kill", ConversationIds=[...])` (deletes the `share` worktree), then delete `exec/<task-id>/<role>` with `git branch -d`.
+- **Explicit opt-in heavy (`swarm`)**:
+  - Supports `workspace: "share"`, `swarm(action: "models")` exact model + live quota discovery, mid-flight model switching (`swarm(action: "model")`), `fork: "coordinator"`, and a shared message board.
+  - Never start or inspect `swarm` unprompted (preview & quota-heavy); use only when the user explicitly requests `/swarm` / swarm mode, is already in an active swarm, or explicitly requests capabilities only `swarm` provides. Always land commits before `swarm(action: "kill")`.
+- **Avoid**: Do not use the `ConversationService` HTTP API for worker dispatch (no reactive completion wakeup, no revision messaging, no worktree isolation).
+
+### Claude Code (`Agent`)
+
+- **Launch + isolation**: `Agent` tool with `isolation: "worktree"` and optional confirmed `model`.
+- **Revision**: resume the returned agent ID to keep worker context across review rounds.
+
+### Other or future harnesses
+
+For any other harness (such as Pi, DeepSeek Harness, OpenCode, or future agents):
+
+1. Inspect the active tool schemas at runtime for a native agent-spawning tool with isolated worktree/branch workspace support.
+2. If supported, map it onto the six primitives above; otherwise route isolated runs to the External CLI Backend.
+
+## Known external worker CLIs
 
 ### Codex CLI (`codex`)
 
@@ -39,10 +71,10 @@ Map any worker CLI onto these six primitives before dispatching:
   - Because `codex exec` needs network access and `~/.codex` credentials, run it outside outer command sandboxes that block network or home config access; Codex retains its own `-s workspace-write` sandbox inside.
   - Prefer coordinator-created `git worktree add` + `-C <dir>` over `codex exec --worktree` so branches/paths stay deterministic and `codex exec resume` remains available.
 
-## Adding or discovering another CLI
+## Discovering another CLI
 
-For any other CLI (for example `claude`, `pi`, `gemini`, `opencode`, etc.):
+For any other external CLI (for example `claude`, `agy`, `pi`, `gemini`, `opencode`, `dsh`, etc.):
 
 1. Run `<cli> --help` (and any headless subcommand help) to confirm exact flags on the installed version.
-2. Map the six primitives above (including any `--model` / `--profile` flag and local default config location). If the CLI lacks session resume, fall back to a fresh non-interactive revision pass in the same worktree with `plan.md` + `review.md`.
+2. Map the six primitives above (including model/profile flags and local default config location). If the CLI lacks session resume, fall back to a fresh non-interactive revision pass in the same worktree with `plan.md` and `review.md`.
 3. Add a verified section here once used routinely.
