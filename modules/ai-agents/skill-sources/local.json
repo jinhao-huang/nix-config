@@ -1,10 +1,14 @@
 {
   "kind": "local",
-  "reviewed_on": "2026-12-01",
+  "reviewed_on": "2026-12-04",
   "skills": {
     "academic-writing-zh": {
       "local_path": "skills/academic-writing-zh",
       "notes": "Maintained in nix-config. General principles for Chinese academic writing and presentations (outline-first decomposition, external-audience terminology, factual boundaries, result-first presentation, and chaining humanizer-zh)."
+    },
+    "agent-dispatch": {
+      "local_path": "skills/agent-dispatch",
+      "notes": "Maintained in nix-config. Harness-agnostic delegation protocol and backend/CLI runner cache for read-only reviews, second opinions, and isolated workspace-write tasks."
     },
     "exec-plan": {
       "local_path": "skills/exec-plan",

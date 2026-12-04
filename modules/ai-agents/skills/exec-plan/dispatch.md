@@ -1,21 +1,15 @@
 # Dispatch Branch
 
-Orchestrate execution of an approved `.exec-plans/<task-id>/plan.md` (where `<task-id>` is `<YYYYMMDD>-<slug>`) through a single coordinator loop: select the best-fit worker backend, isolate execution in Git worktrees, review actual Git output, run bounded revision passes, and land the verified result safely.
+Orchestrate execution of an approved `.exec-plans/<task-id>/plan.md` (where `<task-id>` is `<YYYYMMDD>-<slug>`) through a single coordinator loop: resolve the worker backend, isolate execution in Git worktrees, review actual Git output, run bounded revision passes, and land the verified result safely.
 
-Keep this protocol harness-agnostic: discover native capabilities from the coordinator's active tool schemas and external CLI flags from `<cli> --help`, using [runners.md](runners.md) only as a lookup cache.
+Load and follow the [agent-dispatch skill](../agent-dispatch/SKILL.md) (and its [runners.md](../agent-dispatch/runners.md)) for backend capability discovery, model/profile confirmation, async launch, output capture, and session resume. This branch layers `.exec-plans/` worktree contracts, parallel track orchestration, bounded review/revision, safe landing, and cleanup on top.
 
-## 1. Resolve backend, model, and runtime policy
+## 1. Resolve plan topology and worker backend
 
-1. Read `.exec-plans/<task-id>/plan.md` to determine whether the plan is **single-track** or **parallel tracks**, whether a `Foundation` stage or base-branch contract stub must land before worktrees branch off, whether any track needs elevated permissions beyond workspace-write sandboxing (such as network installs or host-level GUI/browser tools), and whether the user requested **branch-only / PR landing** (default: safe fast-forward landing onto the target branch) or **in-place single-track execution** (default: isolated worktree).
-2. Map the target execution backend onto the six orchestration primitives in [runners.md](runners.md) by choosing between two transport classes:
-   - **In-Harness Native Backend** (executing within the current harness): inspect the coordinator's active tool schemas to check whether the harness provides a native agent-spawning tool with **isolated worktree/branch workspace support**.
-     - **Supported**: default to the harness's lightweight 1:1 subagent tool for single-track and standard parallel tracks. Use a heavier team/swarm orchestration tool (if the harness offers one) only when the user explicitly requests it, is already in an active team/swarm session, or explicitly asks for a capability only that mode provides—never launch a heavy team/swarm mode unprompted.
-     - **Unsupported** (no native agent tool, or native subagents share the parent workspace without worktree isolation): do not use workspace-sharing subagents for parallel tracks or concurrent multi-session isolation; route to the **External CLI Backend** (invoking either the current tool's own headless CLI or another CLI) unless the user explicitly requested single-track in-place execution with no concurrent sessions.
-   - **External CLI Backend** (any headless worker CLI invoked via shell): use for cross-harness / cross-model dispatch, when the current harness lacks native worktree-isolated subagents, or when CLI-level model/profile/reasoning controls are needed. Consult [runners.md](runners.md) or `<cli> --help`.
-   - Because both backends commit onto `exec/<task-id>/<role>` in the shared Git repository, individual parallel tracks may even use different backends when helpful.
-3. Confirm the backend (current harness vs external CLI), model/profile choice, and any elevated permissions before dispatching:
-   - **Fast path**: if the user already specified both backend/CLI and model/profile (including explicitly saying to use the default) and no elevated permissions are needed, proceed immediately without asking again.
-   - **Single-shot confirmation**: if the backend, model/profile, or elevated permissions remain unspecified, first inspect the target backend's available model options or local default config when readable so you can display the active default, then ask **once** in a single concise prompt. For parallel tracks with noticeably uneven complexity, optionally note which tracks are heavier vs routine so the user can assign per-track models if desired. Never hardcode model names or dispatch with an unconfirmed model.
+1. Read `.exec-plans/<task-id>/plan.md` to determine whether the plan is **single-track** or **parallel tracks**, whether a `Foundation` stage or base-branch contract stub must land before worktrees branch off, whether any track needs elevated permissions beyond `workspace-write` sandboxing (such as network installs or host-level GUI/browser tools), and whether the user requested **branch-only / PR landing** (default: safe fast-forward landing onto the target branch) or **in-place single-track execution** (default: isolated worktree).
+2. Resolve the execution backend and confirm backend, model/profile, and elevated permissions using [agent-dispatch](../agent-dispatch/SKILL.md) in **`workspace-write`** mode:
+   - Require isolated worktree support for parallel tracks and concurrent multi-session isolation (routing to the External CLI Backend whenever native subagents share the parent workspace).
+   - Because both backends commit onto `exec/<task-id>/<role>` in the shared Git repository, individual parallel tracks may use different backends or models when helpful.
 
 ## 2. Prepare isolated workspaces
 
@@ -38,9 +32,7 @@ Keep all implementation, conflict resolution, integration, and verification insi
    - The execution contract (`.exec-plans/<task-id>/plan.md` for coordinator-managed worktrees, or the inline self-contained contract for harness-managed worktrees), assigned `<track-id>` if parallel, and target branch `exec/<task-id>/<role>` off `<base-commit>`.
    - Instruction to run all applicable verification checks, commit verified changes on `exec/<task-id>/<role>` using repository commit conventions, and return a concise structured handoff: **branch name and commit SHA**, **changed files** (highlighting any edits outside `Primary Ownership` for parallel tracks), **material decisions or surprises**, and **exact verification commands and observed results**.
    - For coordinator-managed single-track worktrees, instruct the worker to maintain sibling `report.md`; for parallel tracks and harness-managed native workers, collect the structured reply and update the main repo's `report.md` from the coordinator.
-2. Launch independent workers concurrently and wait reactively—never busy-poll or `sleep` in a loop:
-   - **In-Harness Native Backend**: spawn each worker asynchronously with its isolated worktree option and confirmed model; retain its worker/conversation handle for revision turns and post-landing cleanup.
-   - **External CLI Backend**: invoke the worker CLI directly in the background with simple, prefix-matchable arguments; capture full stdout/stderr to a log file and isolate the final reply (output-file flag or parsed event) plus any returned `session_id`; set a generous stall-check timeout notification when supported.
+2. Launch independent workers concurrently using [agent-dispatch](../agent-dispatch/SKILL.md) (Step 3) and wait reactively, retaining each worker handle or captured `session_id` and log path for revision turns and cleanup.
 
 ## 4. Review and bounded revision loop
 
@@ -52,9 +44,7 @@ As each worker finishes:
    - Otherwise update main repo `.exec-plans/<task-id>/report.md` to `Status: BLOCKED`, keep the affected worker/worktree intact, and escalate to the user with the failure evidence, branch/worktree location, and session/log details.
 3. If review finds issues that need revision:
    - Write concrete findings to main repo `.exec-plans/<task-id>/review.md` (and copy the updated `review.md` into the worker's worktree for coordinator-managed worktrees).
-   - Send a targeted revision prompt referencing the findings (inlining the findings for harness-managed workers) and instructing the worker to commit the fixes on `exec/<task-id>/<role>` and return the updated commit SHA and verification summary:
-     - **In-Harness Native Backend**: send directly to the live worker via its native messaging/resume tool.
-     - **External CLI Backend**: prefer CLI session resume with the captured `session_id`; if resume is unsupported or fails, run a fresh non-interactive pass in the same worktree with `plan.md` and `review.md`.
+   - Send a targeted revision prompt via [agent-dispatch](../agent-dispatch/SKILL.md) (Step 4 resume/follow-up, inlining the findings for harness-managed workers) instructing the worker to commit the fixes on `exec/<task-id>/<role>` and return the updated commit SHA and verification summary.
    - Cap autonomous revision loops at **2 rounds** per track/task. If unresolved issues remain after 2 rounds, update main repo `report.md` to `Status: BLOCKED` and escalate to the user instead of looping indefinitely.
 
 ## 5. Integrate, verify, safely land, and clean up
@@ -79,9 +69,9 @@ Never edit files, resolve merge conflicts, or run builds in the main checkout (o
    - Ensure main repo `.exec-plans/<task-id>/report.md` records `Status: DONE` along with complete `Progress`, `Surprises & Discoveries`, `Decision Log`, and `Outcomes & Retrospective` (copied from a coordinator-managed worktree or populated from the worker's structured handoff; if Case 3 kept `<final-branch>` unmerged, note the ready branch name in `Outcomes & Retrospective`).
 5. **Clean up by final state**:
    - For harness-managed workers, always complete landing (or confirm Case 3 branch preservation) **before** killing/releasing the worker—releasing the worker removes its worktree and frees the checked-out branch so local branch deletion succeeds.
-   - **Landed onto `<target-branch>`**: release/kill any harness-managed task workers and remove any coordinator-managed task worktrees (`git worktree remove`); delete `<final-branch>` with safe lowercase `git branch -d` (confirming it is merged); delete integrated track branches (`git branch -d`, or `-D` only if integrated via `cherry-pick` after verifying all track changes are in `<target-branch>`); run `git worktree prune`; `rmdir` any empty coordinator task directory `.../exec-plans/worktrees/<repo>/<task-id>`.
-   - **Verified on branch (Case 3)**: release/kill all intermediate and final harness-managed workers and remove all coordinator-managed worktrees (commits remain safely on `<final-branch>`); delete integrated track branches (same `-d` / cherry-pick check against `<final-branch>`); run `git worktree prune` and `rmdir` any empty task directory; **preserve `<final-branch>`**.
-   - **Failed, `BLOCKED`, or escalated**: keep the affected worker(s), worktree(s), and branch(es) intact so the user can inspect or take over.
+   - **Landed onto `<target-branch>`**: release/kill any harness-managed task workers, remove any coordinator-managed task worktrees (`git worktree remove`), and remove temporary external CLI output/log files; delete `<final-branch>` with safe lowercase `git branch -d` (confirming it is merged); delete integrated track branches (`git branch -d`, or `-D` only if integrated via `cherry-pick` after verifying all track changes are in `<target-branch>`); run `git worktree prune`; `rmdir` any empty coordinator task directory `.../exec-plans/worktrees/<repo>/<task-id>`.
+   - **Verified on branch (Case 3)**: release/kill all intermediate and final harness-managed workers, remove all coordinator-managed worktrees, and remove temporary external CLI output/log files (commits remain safely on `<final-branch>`); delete integrated track branches (same `-d` / cherry-pick check against `<final-branch>`); run `git worktree prune` and `rmdir` any empty task directory; **preserve `<final-branch>`**.
+   - **Failed, `BLOCKED`, or escalated**: keep the affected worker(s), worktree(s), logs, and branch(es) intact so the user can inspect or take over.
 
 ## 6. Report to the user
 
