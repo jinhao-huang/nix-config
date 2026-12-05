@@ -1,22 +1,5 @@
 {
   "nodes": {
-    "brew-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1789661079,
-        "narHash": "sha256-geVTQ51PGZ1mLULM5k7wO7qt/6xenOR/YG8X7Q3eCaI=",
-        "owner": "Homebrew",
-        "repo": "brew",
-        "rev": "edb70f031e4170c780799633a1226ff73e1077f4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Homebrew",
-        "ref": "7.0.4",
-        "repo": "brew",
-        "type": "github"
-      }
-    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -176,70 +159,6 @@
         "type": "github"
       }
     },
-    "homebrew-cask": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792409534,
-        "narHash": "sha256-9hwI7CX8xmCufCEWegm79Q4Xm8ZZjpCDIsJbSj+giGg=",
-        "owner": "homebrew",
-        "repo": "homebrew-cask",
-        "rev": "282d27ac5cbdbd04a46665dab959b426761896d5",
-        "type": "github"
-      },
-      "original": {
-        "owner": "homebrew",
-        "repo": "homebrew-cask",
-        "type": "github"
-      }
-    },
-    "homebrew-core": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792403804,
-        "narHash": "sha256-vQenzHaYCiIj3r5Cyj7ne2sXyG5CvsjfSnk0UW1KuhE=",
-        "owner": "homebrew",
-        "repo": "homebrew-core",
-        "rev": "a4687008192bff359668e5aeeabada586b33ad88",
-        "type": "github"
-      },
-      "original": {
-        "owner": "homebrew",
-        "repo": "homebrew-core",
-        "type": "github"
-      }
-    },
-    "homebrew-jinhao-huang": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1791515818,
-        "narHash": "sha256-6fnoySx0fWIZl1+wvlBnnZrUbDbdYsqbZePFYMBWvFg=",
-        "owner": "jinhao-huang",
-        "repo": "homebrew-tap",
-        "rev": "db63ec23e290927d37ef9693448687235b19ed84",
-        "type": "github"
-      },
-      "original": {
-        "owner": "jinhao-huang",
-        "repo": "homebrew-tap",
-        "type": "github"
-      }
-    },
-    "homebrew-steipete": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792402241,
-        "narHash": "sha256-EASMGic7fSRgaeU18POYeHGsPFDffhyAta2CMyP1v7w=",
-        "owner": "steipete",
-        "repo": "homebrew-tap",
-        "rev": "82f7848e98d670866964d15d1c34c43c3457c1bc",
-        "type": "github"
-      },
-      "original": {
-        "owner": "steipete",
-        "repo": "homebrew-tap",
-        "type": "github"
-      }
-    },
     "host-local": {
       "flake": false,
       "locked": {
@@ -293,24 +212,6 @@
         "owner": "nix-darwin",
         "ref": "nix-darwin-26.05",
         "repo": "nix-darwin",
-        "type": "github"
-      }
-    },
-    "nix-homebrew": {
-      "inputs": {
-        "brew-src": "brew-src"
-      },
-      "locked": {
-        "lastModified": 1789928041,
-        "narHash": "sha256-iV37ieTcE4ZLOYEe0VznW6dWMBe4lEL8AbK1vblyZGM=",
-        "owner": "zhaofengli",
-        "repo": "nix-homebrew",
-        "rev": "c11cccfdd36dd69b5323d70d354b2853379c2426",
-        "type": "github"
-      },
-      "original": {
-        "owner": "zhaofengli",
-        "repo": "nix-homebrew",
         "type": "github"
       }
     },
@@ -470,14 +371,9 @@
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "home-manager-unstable": "home-manager-unstable",
-        "homebrew-cask": "homebrew-cask",
-        "homebrew-core": "homebrew-core",
-        "homebrew-jinhao-huang": "homebrew-jinhao-huang",
-        "homebrew-steipete": "homebrew-steipete",
         "host-local": "host-local",
         "llm-agents": "llm-agents",
         "nix-darwin": "nix-darwin",
-        "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "oh-my-tmux": "oh-my-tmux"

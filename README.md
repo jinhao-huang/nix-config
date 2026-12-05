@@ -44,13 +44,5 @@ nix flake update                # All inputs
 nix flake update nixpkgs        # One input, for example
 ```
 
-Always update `nix-homebrew` and all four `homebrew-*` tap inputs together:
-
-```sh
-nix flake update nix-homebrew homebrew-core homebrew-cask homebrew-steipete homebrew-jinhao-huang
-```
-
-Its `brew-src` pins the Homebrew version; newer taps can require a newer cask
-DSL. See [the Homebrew activation runbook](profiles/system/darwin/homebrew.nix)
-if an existing mismatch blocks activation. Validate changes using the
-[development checks](docs/development.md#validation), then build and switch.
+Validate changes using the [development checks](docs/development.md#validation),
+then build and switch.

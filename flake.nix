@@ -14,23 +14,6 @@ rec {
     nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
 
-    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
-    homebrew-core = {
-      url = "github:homebrew/homebrew-core";
-      flake = false;
-    };
-    homebrew-cask = {
-      url = "github:homebrew/homebrew-cask";
-      flake = false;
-    };
-    homebrew-steipete = {
-      url = "github:steipete/homebrew-tap";
-      flake = false;
-    };
-    homebrew-jinhao-huang = {
-      url = "github:jinhao-huang/homebrew-tap";
-      flake = false;
-    };
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -60,11 +43,6 @@ rec {
       nix-darwin,
       nixpkgs,
       nixpkgs-unstable,
-      nix-homebrew,
-      homebrew-core,
-      homebrew-cask,
-      homebrew-steipete,
-      homebrew-jinhao-huang,
       home-manager,
       home-manager-unstable,
       host-local,
@@ -94,12 +72,6 @@ rec {
           config = nixpkgsConfig;
         };
       configurationRevision = self.rev or self.dirtyRev or null;
-      homebrewTaps = {
-        "homebrew/homebrew-core" = homebrew-core;
-        "homebrew/homebrew-cask" = homebrew-cask;
-        "steipete/homebrew-tap" = homebrew-steipete;
-        "jinhao-huang/homebrew-tap" = homebrew-jinhao-huang;
-      };
       homeExtraSpecialArgs = host: {
         homeManagerUnstable = home-manager-unstable;
         hermesAgent = hermes-agent;
@@ -144,7 +116,6 @@ rec {
           specialArgs = {
             inherit
               configurationRevision
-              homebrewTaps
               host
               ;
           };
@@ -155,7 +126,6 @@ rec {
               modules.mas-apps.package = unstablePkgs.mas;
             }
             ./profiles/system/darwin
-            nix-homebrew.darwinModules.nix-homebrew
             home-manager.darwinModules.home-manager
             {
               home-manager.useGlobalPkgs = true;

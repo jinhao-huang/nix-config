@@ -11,9 +11,9 @@ Set this variable again in each new shell.
 
 ## Before first activation
 
-Nix and Git must already be installed. Check `username`, `homeDirectory`,
-`authorizedKeyFiles`, and the application choices in
-[hosts/darwin.nix](../hosts/darwin.nix) for the selected role. If Hermes is
+Nix, Git, and [Homebrew](https://brew.sh/) must already be installed. Check
+`username`, `homeDirectory`, `authorizedKeyFiles`, and the application choices
+in [hosts/darwin.nix](../hosts/darwin.nix) for the selected role. If Hermes is
 enabled, check its [credential source](../modules/hermes/README.md#secrets-and-activation)
 before activation.
 
