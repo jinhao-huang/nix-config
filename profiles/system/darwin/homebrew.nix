@@ -46,6 +46,10 @@
         id = 6502835663;
         bundleIdentifier = "me.proton.pass.catalyst";
       };
+      "Seek for Safari" = {
+        id = 6823153864;
+        bundleIdentifier = "trim.seek.extension";
+      };
       "TestFlight" = {
         id = 899247664;
         bundleIdentifier = "com.apple.TestFlight";
