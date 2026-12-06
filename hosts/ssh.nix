@@ -66,6 +66,16 @@ in
     };
   };
 
+  iscas-square = {
+    identity = identities.cas;
+
+    settings = {
+      HostName = tailnetHost "iscas-square";
+      User = "huangjh26";
+      Port = 22;
+    };
+  };
+
   zouter-hk = {
     identity = identities.personal;
 
