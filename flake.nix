@@ -173,10 +173,12 @@ rec {
             {
               home.username = host.username;
               home.homeDirectory = host.homeDirectory;
-              modules.ssh.authorizedKeyFiles = host.authorizedKeyFiles;
+              modules.ssh.authorizedKeyFiles = host.authorizedKeyFiles or null;
               modules.docker-ghcr = host.dockerGhcr or { };
-              modules.deepseek-harness.package = llm-agents.packages.${host.system}.dsh;
-              modules.sing-box = host.singBox;
+              modules.deepseek-harness = (host.deepseekHarness or { }) // {
+                package = llm-agents.packages.${host.system}.dsh;
+              };
+              modules.sing-box = host.singBox or { };
             }
           ];
         }

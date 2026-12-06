@@ -7,13 +7,16 @@
 }:
 let
   hermesConstants = import ../../modules/hermes/constants.nix;
+  hasTailnet = host ? tailnetHost;
+  deepseekHarness = config.modules.deepseek-harness;
+  serveDeepseekHarness = hasTailnet && deepseekHarness.enable && deepseekHarness.service.enable;
   hermes = config.services.hermes-agent;
-  serveHermes = host ? tailnetHost && hermes.enable && hermes.backend.mode == "dashboard";
+  serveHermes = hasTailnet && hermes.enable && hermes.backend.mode == "dashboard";
   hermesHttpsPort = hermesConstants.dashboardHttpsPort;
   hermesUrl = "https://${host.tailnetHost}:${toString hermesHttpsPort}";
   hermesTarget = "http://127.0.0.1:${toString hermes.backend.port}";
   langfuse = host.langfuse or { };
-  serveLangfuse = host ? tailnetHost && (langfuse.enable or false);
+  serveLangfuse = hasTailnet && (langfuse.enable or false);
   langfuseHttpsPort = langfuse.httpsPort or 3000;
   langfuseBackendPort = langfuse.backendPort or 13000;
   langfuseTarget = "http://127.0.0.1:${toString langfuseBackendPort}";
@@ -39,13 +42,10 @@ let
   };
   servicePorts =
     lib.optional config.modules.sing-box.enable config.modules.sing-box.listenPort
-    ++
-      lib.optionals
-        (config.modules.deepseek-harness.enable && config.modules.deepseek-harness.service.enable)
-        [
-          config.modules.deepseek-harness.service.port
-          config.modules.deepseek-harness.service.proxyPort
-        ]
+    ++ lib.optionals (deepseekHarness.enable && deepseekHarness.service.enable) [
+      deepseekHarness.service.port
+      deepseekHarness.service.proxyPort
+    ]
     ++ lib.optional (hermes.enable && hermes.backend.mode != "none") hermes.backend.port
     ++ lib.optional serveLangfuse langfuseBackendPort
     ++ lib.optionals config.modules.tailscale.enable (
@@ -102,13 +102,7 @@ in
     afterActivation = [ "applySingBox" ];
   };
 
-  modules.deepseek-harness = {
-    enable = true;
-    service = {
-      enable = true;
-      publicHost = host.tailnetHost;
-    };
-  };
+  modules.deepseek-harness.service.publicHost = lib.mkIf hasTailnet (lib.mkDefault host.tailnetHost);
 
   modules.ai-agents.environment = ''
     ## Local Execution Environment
@@ -124,17 +118,15 @@ in
     - If the wrapper reports the proxy unavailable, inspect `systemctl --user status sing-box` and `journalctl --user -u sing-box -n 50 --no-pager` before retrying. Keep credentials and subscription data out of prompts and logs.
   '';
 
-  modules.sing-box.enable = lib.mkDefault true;
-
-  modules.tailscale = {
+  modules.tailscale = lib.mkIf hasTailnet {
     enable = true;
     incoming.enable = true;
     outboundProxy.enable = false;
     ssh.enable = false;
     serve = {
-      deepseek-harness = {
-        httpsPort = config.modules.deepseek-harness.service.publicPort;
-        target = "http://127.0.0.1:${toString config.modules.deepseek-harness.service.proxyPort}";
+      deepseek-harness = lib.mkIf serveDeepseekHarness {
+        httpsPort = deepseekHarness.service.publicPort;
+        target = "http://127.0.0.1:${toString deepseekHarness.service.proxyPort}";
         systemdUnits = [ "deepseek-harness-proxy.service" ];
       };
       hermes = lib.mkIf serveHermes {
@@ -166,11 +158,12 @@ in
     message = "Hermes Serve requires a loopback bind and the configured tailnet URL.";
   };
 
-  home.activation.ensureUserLinger =
+  home.activation.ensureUserLinger = lib.mkIf (config.systemd.user.services != { }) (
     lib.hm.dag.entryBetween [ "prepareSingBox" "linkGeneration" "installPackages" ] [ "writeBoundary" ]
       ''
         run ${lib.getExe ensureLinger}
-      '';
+      ''
+  );
 
   xdg.enable = true;
   targets.genericLinux = {

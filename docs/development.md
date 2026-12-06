@@ -29,15 +29,16 @@ aliases in [hosts/ssh.nix](../hosts/ssh.nix).
 | Field | Platform | Purpose |
 | --- | --- | --- |
 | `system`, `username`, `homeDirectory` | Both | Target platform and primary account details. |
-| `authorizedKeyFiles` | Both | Public key paths for nix-darwin OpenSSH (macOS) or `~/.ssh/authorized_keys` (Linux). |
-| `tailnetHost` | Both (optional on macOS) | MagicDNS hostname used by Tailscale Serve endpoints. |
+| `authorizedKeyFiles` | Both (optional on Linux) | Public key paths for nix-darwin OpenSSH (macOS) or `~/.ssh/authorized_keys` (Linux; omit or set `null` to leave unmanaged). |
+| `tailnetHost` | Both (optional) | MagicDNS hostname used by Tailscale Serve endpoints; enables userspace Tailscale on Linux. |
 | `pi` | Both | Optional Pi startup defaults (`model`, `thinkingLevel`); schema in [startup-defaults-type.nix](../modules/pi/startup-defaults-type.nix). |
 | `hermes` | Both | Attribute set passed to `services.hermes-agent`. |
 | `homebrew.casks` | Darwin | Host-specific Homebrew casks appended to the shared list; use `[]` for none. |
 | `musicLibrary` | Darwin (optional) | Metaweave `checkout` path and `nasHost` SSH alias for the `music-library` Hermes profile. |
+| `deepseekHarness` | Linux (optional) | Passed to `modules.deepseek-harness` (`enable`, `service.*`). |
 | `dockerGhcr` | Linux (optional) | Passed to `modules.docker-ghcr` (`enable`, `githubUser`). |
 | `langfuse` | Linux (optional) | Tailscale Serve ingress ports (`enable`, `httpsPort`, `backendPort`) for a loopback Langfuse Compose stack. |
-| `singBox` | Linux | Passed to `modules.sing-box` (`listenPort`, `subscription.requestFile`, `nodesFile`, `routing.*`). |
+| `singBox` | Linux (optional) | Passed to `modules.sing-box` (`enable`, `listenPort`, `subscription.requestFile`, `nodesFile`, `routing.*`). |
 | `hermesCredentialFile` | Linux (optional) | Destination path written by `hermes-secrets` and prepended to `hermes.environmentFiles`. |
 
 For unpushed machine-local `pi` or `hermes` overrides, create Git-ignored

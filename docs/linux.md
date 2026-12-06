@@ -13,16 +13,16 @@ existing SSH session open until a new connection succeeds after activation.
 
 Prepare enabled features before switching:
 
-- **sing-box**: prepare the [input files below](#sing-box-inputs), or set
-  `singBox.enable = false` in the inventory.
-- **Hermes**: [publish Dashboard credentials](#hermes) before switching.
+- **sing-box**: if `singBox.enable` is set, prepare the [input files below](#sing-box-inputs).
+- **Hermes**: if `hermes.enable` is set, [publish Dashboard credentials](#hermes) before switching.
 - **GHCR**: set `dockerGhcr` in the inventory if needed; authenticate after
   activation. The host provides Docker and Compose.
-- **Tailscale Serve**: check `tailnetHost` in the inventory; enroll after
-  activation.
+- **Tailscale**: if `tailnetHost` is set, check the MagicDNS hostname in the
+  inventory and enroll after activation.
 
-Activation requires a working systemd user manager and user linger. It attempts
-to enable linger; ask the administrator to enable it if permission is denied.
+Hosts with systemd user services require a working systemd user manager and
+user linger. Activation attempts to enable linger; ask the administrator to
+enable it if permission is denied.
 
 ### sing-box inputs
 
@@ -129,7 +129,8 @@ and state ownership.
 
 ## DeepSeek Harness
 
-Enable MagicDNS and tailnet HTTPS certificates. Once `tailscale-user serve status`
+When `deepseekHarness.service.enable` is set in [hosts/linux.nix](../hosts/linux.nix),
+enable MagicDNS and tailnet HTTPS certificates. Once `tailscale-user serve status`
 shows the mapping, allow intended peers to reach TCP `3080` in the tailnet
 policy (restrict direct access to the backend and cookie proxy ports). Read the
 complete launch URL (including its private token) from the journal:
