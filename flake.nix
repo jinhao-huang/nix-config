@@ -24,7 +24,7 @@ rec {
     };
 
     host-local = {
-      url = "path:./hosts/empty-local.nix";
+      url = "file:///dev/null";
       flake = false;
     };
 
@@ -54,7 +54,7 @@ rec {
     let
       hosts = import ./hosts {
         lib = nixpkgs.lib;
-        local = import host-local;
+        local = if builtins.readFile host-local == "" then { } else import host-local;
       };
       supportedSystems = [
         "aarch64-darwin"

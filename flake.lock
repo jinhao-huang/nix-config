@@ -162,14 +162,13 @@
     "host-local": {
       "flake": false,
       "locked": {
-        "lastModified": 1,
-        "narHash": "sha256-skoF5nJ9OiOg+GjcSLppg3IJOKpqIaNCUJBXXkPv9as=",
-        "path": "./hosts/empty-local.nix",
-        "type": "path"
+        "narHash": "sha256-d6xi4mKdjkX2JFicDIv5niSzpyI0m/Hnm8GGAIU04kY=",
+        "type": "file",
+        "url": "file:///dev/null"
       },
       "original": {
-        "path": "./hosts/empty-local.nix",
-        "type": "path"
+        "type": "file",
+        "url": "file:///dev/null"
       }
     },
     "llm-agents": {

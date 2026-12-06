@@ -59,7 +59,7 @@ writeShellApplication {
 
     # The executable lives in the store; locate the writable checkout at runtime.
     if ! repo_root=$(git rev-parse --show-toplevel 2>/dev/null) ||
-      [[ ! -f "$repo_root/flake.nix" || ! -f "$repo_root/hosts/empty-local.nix" ]]; then
+      [[ ! -f "$repo_root/flake.nix" || ! -f "$repo_root/hosts/default.nix" ]]; then
       echo "Run deploy from the nix-config repository." >&2
       exit 1
     fi
