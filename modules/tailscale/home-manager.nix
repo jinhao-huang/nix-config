@@ -8,6 +8,8 @@ let
   cfg = config.modules.tailscale;
   proxyAddress = "127.0.0.1:1055";
   settings = import ./settings.nix {
+    inherit lib;
+    hostname = cfg.hostname;
     incomingEnabled = cfg.incoming.enable;
     sshEnabled = cfg.ssh.enable;
     serveEnabled = cfg.serve != { };

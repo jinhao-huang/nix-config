@@ -14,6 +14,16 @@ in
 
     package = lib.mkPackageOption pkgs "tailscale" { };
 
+    hostname = lib.mkOption {
+      type = lib.types.nullOr (lib.types.strMatching "[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?");
+      default = null;
+      example = "iscas-square";
+      description = ''
+        Optional node hostname reported to the Tailscale control plane. Null
+        uses the host operating system hostname.
+      '';
+    };
+
     incoming.enable = lib.mkEnableOption ''
       incoming tailnet connections to local services. Userspace networking
       forwards ordinary TCP/UDP traffic to loopback; tailnet access rules must

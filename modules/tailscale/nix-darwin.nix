@@ -7,6 +7,8 @@
 let
   cfg = config.modules.tailscale;
   settings = import ./settings.nix {
+    inherit lib;
+    hostname = cfg.hostname;
     incomingEnabled = cfg.incoming.enable;
     sshEnabled = cfg.ssh.enable;
     serveEnabled = cfg.serve != { };

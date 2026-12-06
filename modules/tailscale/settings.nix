@@ -1,4 +1,6 @@
 {
+  lib,
+  hostname ? null,
   incomingEnabled,
   sshEnabled,
   serveEnabled,
@@ -19,4 +21,7 @@
     check = false;
     apply = false;
   };
+}
+// lib.optionalAttrs (hostname != null) {
+  inherit hostname;
 }

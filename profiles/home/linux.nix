@@ -120,6 +120,7 @@ in
 
   modules.tailscale = lib.mkIf hasTailnet {
     enable = true;
+    hostname = builtins.head (lib.splitString "." host.tailnetHost);
     incoming.enable = true;
     outboundProxy.enable = false;
     ssh.enable = false;

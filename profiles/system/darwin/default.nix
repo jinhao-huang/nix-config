@@ -24,6 +24,7 @@ in
 
   modules.tailscale = {
     enable = true;
+    hostname = lib.mkIf (host ? tailnetHost) (builtins.head (lib.splitString "." host.tailnetHost));
     incoming.enable = true;
     ssh.enable = false;
     serve.hermes = lib.mkIf serveHermes {
