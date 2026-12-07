@@ -51,6 +51,7 @@ in
     };
     go.enable = true;
     home-manager.enable = true;
+    mise.enable = true;
     pi-coding-agent.settings.npmCommand = [ (lib.getExe pnpm) ];
     ripgrep.enable = true;
     uv.enable = true;
