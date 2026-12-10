@@ -95,8 +95,9 @@ rec {
         in
         {
           home.packages = [
-            agentPackages.tuicr
             agentPackages.code-review-graph
+            agentPackages.minimax-code
+            agentPackages.tuicr
             unstablePkgs.typst
           ];
           modules.pi.defaults = host.pi;

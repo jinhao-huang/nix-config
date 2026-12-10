@@ -157,3 +157,12 @@ restrict direct access to `backendPort` (default `13000`).
 systemctl --user status tailscale-serve-langfuse
 tailscale-user serve status
 ```
+
+## MiniMax Code
+
+Sign in once after activation before using `mcode` (prefix with `with-proxy`
+when outbound proxy routing is required), or set `MCODE_PROVIDER_API_KEY`:
+
+```sh
+mcode login --region cn --no-browser
+```

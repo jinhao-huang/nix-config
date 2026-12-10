@@ -140,15 +140,20 @@ attachments up to 200 MiB into its `downloads/` directory (the profile's working
 directory). Download larger attachments separately, keep task records outside
 the music root, and use the configured `nasHost` SSH alias for in-place NAS work.
 
-## Remote access and Harness
+## Remote access
 
 - [Tailscale ingress](../modules/tailscale/README.md) covers enrollment,
   connection checks, and logs. Surge continues to handle egress.
 - [macOS Remote Login](../profiles/system/darwin/remote-login/README.md) uses
   separate authorization from Tailscale SSH.
-- Open **DeepSeek Harness**, installed by Homebrew, and add an API key in
+
+## Coding agents
+
+- **DeepSeek Harness**: open the Homebrew app and add an API key in
   **Settings -> Models**. [Harness policy](../modules/deepseek-harness/default.nix)
   disables telemetry, extra session-log uploads, and Desktop analytics.
+- **MiniMax Code**: sign in once in a new shell with `mcode login --region cn`
+  (or set `MCODE_PROVIDER_API_KEY`).
 
 ## Maintenance and recovery
 
