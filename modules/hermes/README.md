@@ -47,8 +47,8 @@ env file and `TELEGRAM_ALLOWED_USERS` as comma-separated numeric user IDs.
 The macOS and Linux Dashboards share the Proton Pass references in
 [constants.nix](constants.nix). On macOS, sign in to Proton Pass before
 `switch`; activation resolves and validates the references before writing state.
-On Linux, publish credentials with `nix run .#hermes-secrets -- <host>`
-([Linux setup](../../docs/linux.md#hermes)) before switching and after rotation.
+On Linux, publish credentials with `nix run .#host-secrets -- <host>`
+([Linux setup](../../docs/linux.md#host-secrets-and-hermes)) before switching and after rotation.
 
 Activation:
 1. Validates model settings, secret-file permissions, Telegram rules, and

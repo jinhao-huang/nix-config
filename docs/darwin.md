@@ -146,6 +146,11 @@ the music root, and use the configured `nasHost` SSH alias for in-place NAS work
   connection checks, and logs. Surge continues to handle egress.
 - [macOS Remote Login](../profiles/system/darwin/remote-login/README.md) uses
   separate authorization from Tailscale SSH.
+- Add `iscas-square.internal = <relay-ip>` under `[Host]` and
+  `DOMAIN,iscas-square.internal,DIRECT` under `[Rule]` in the shared Surge
+  profile so `ssh iscas-square` and `ssh iscas-r750xa` bypass Tailscale relays.
+  Use `iscas-square-ts` and `iscas-r750xa-ts` as Tailscale fallbacks. Host keys
+  for both logical aliases are pinned declaratively via `UserKnownHostsFile`.
 
 ## Coding agents
 

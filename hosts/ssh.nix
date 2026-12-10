@@ -1,16 +1,20 @@
-{ sshKeys }:
+{
+  hostKeys,
+  mkTailnetHost,
+  reverseTunnels,
+  sshKeys,
+}:
 let
-  tailnetDomain = "bison-agama.ts.net";
-  tailnetHost = name: "${name}.${tailnetDomain}";
   identities = {
     personal.publicKey = sshKeys.personal;
     cas.publicKey = sshKeys.cas;
   };
+  r750xaTunnel = reverseTunnels.iscas-r750xa;
 in
 {
   aliyun-ecs = {
     settings = {
-      HostName = tailnetHost "aliyun-ecs";
+      HostName = mkTailnetHost "aliyun-ecs";
       User = "jinhaohuang";
       Port = 22;
       RemoteForward = [
@@ -34,7 +38,7 @@ in
 
   fn-evo2 = {
     settings = {
-      HostName = tailnetHost "fn-evo2";
+      HostName = mkTailnetHost "fn-evo2";
       User = "jinhaohuang";
       Port = 22;
     };
@@ -42,7 +46,7 @@ in
 
   mac-mini = {
     settings = {
-      HostName = tailnetHost "mac-mini";
+      HostName = mkTailnetHost "mac-mini";
       User = "jinhaohuang";
       Port = 22;
     };
@@ -50,7 +54,7 @@ in
 
   macbook-air = {
     settings = {
-      HostName = tailnetHost "macbook-air";
+      HostName = mkTailnetHost "macbook-air";
       User = "jinhaohuang";
       Port = 22;
     };
@@ -58,9 +62,27 @@ in
 
   iscas-r750xa = {
     identity = identities.cas;
+    hostKey = {
+      alias = "iscas-r750xa";
+      publicKeyFile = hostKeys.iscas-r750xa;
+    };
 
     settings = {
-      HostName = tailnetHost "iscas-r750xa";
+      # RFC 6761 .invalid ensures fail-closed behavior if ProxyCommand is ignored.
+      HostName = "iscas-r750xa.invalid";
+      HostKeyAlias = "iscas-r750xa";
+      User = "huangjh";
+      Port = 22;
+      ProxyCommand = "ssh -o ConnectTimeout=10 -W ${r750xaTunnel.socketPath} ${r750xaTunnel.relayHost}";
+    };
+  };
+
+  iscas-r750xa-ts = {
+    identity = identities.cas;
+
+    settings = {
+      HostName = mkTailnetHost "iscas-r750xa";
+      HostKeyAlias = "iscas-r750xa";
       User = "huangjh";
       Port = 22;
     };
@@ -68,9 +90,25 @@ in
 
   iscas-square = {
     identity = identities.cas;
+    hostKey = {
+      alias = "iscas-square";
+      publicKeyFile = hostKeys.iscas-square;
+    };
 
     settings = {
-      HostName = tailnetHost "iscas-square";
+      HostName = "iscas-square.internal";
+      HostKeyAlias = "iscas-square";
+      User = "huangjh26";
+      Port = 22;
+    };
+  };
+
+  iscas-square-ts = {
+    identity = identities.cas;
+
+    settings = {
+      HostName = mkTailnetHost "iscas-square";
+      HostKeyAlias = "iscas-square";
       User = "huangjh26";
       Port = 22;
     };

@@ -8,11 +8,11 @@ and standalone Linux home environments.
 | Location | Responsibility |
 | --- | --- |
 | [flake.nix](../flake.nix) | Inputs, package-source selection, shared home wiring, system/home composition, exported CLIs, and checks. |
-| [hosts](../hosts) | Pure host inventory (`darwin.nix`, `linux.nix`), personal SSH inventory (`ssh.nix`), public keys (`public-keys/`), and optional `host-local` override merging (`default.nix`). |
+| [hosts](../hosts) | Pure host inventory (`darwin.nix`, `linux.nix`), personal SSH inventory (`ssh.nix`), public user/host keys (`public-keys/`, `host-keys/`), shared reverse-tunnel topology and optional `host-local` override merging (`default.nix`). |
 | [profiles/home](../profiles/home) | Shared CLI environment (`common.nix`), shared Hermes policy (`hermes/`), and platform user profiles (`darwin.nix`, `linux.nix`). |
 | [profiles/system/darwin](../profiles/system/darwin) | Shared macOS settings, preferences, Homebrew/MAS apps, and Remote Login. |
 | [modules](../modules) | Independently reusable features, typed options, runtime helpers, and tests. |
-| [packages](../packages) | Exported standalone CLI derivations (`deploy`, `hermes-secrets`). |
+| [packages](../packages) | Exported standalone CLI derivations (`deploy`, `host-secrets`). |
 
 Darwin integrates Home Manager and owns the system Lix installation. Linux
 selects activation and shell tools; its OS and Nix daemon remain
@@ -39,7 +39,8 @@ aliases in [hosts/ssh.nix](../hosts/ssh.nix).
 | `dockerGhcr` | Linux (optional) | Passed to `modules.docker-ghcr` (`enable`, `githubUser`). |
 | `langfuse` | Linux (optional) | Tailscale Serve ingress ports (`enable`, `httpsPort`, `backendPort`) for a loopback Langfuse Compose stack. |
 | `singBox` | Linux (optional) | Passed to `modules.sing-box` (`enable`, `listenPort`, `subscription.requestFile`, `nodesFile`, `routing.*`). |
-| `hermesCredentialFile` | Linux (optional) | Destination path written by `hermes-secrets` and prepended to `hermes.environmentFiles`. |
+| `hermesCredentialFile` | Linux (optional) | Destination path written by `host-secrets` and prepended to `hermes.environmentFiles`. |
+| `sshReverseTunnel` | Linux (optional) | Passed to `modules.ssh-reverse-tunnel` (`relays.*` and `tunnels.*`). |
 
 For unpushed machine-local `pi` or `hermes` overrides, create Git-ignored
 `hosts/inventory.local.nix`, for example:
@@ -105,4 +106,4 @@ baseline evaluation; it does not build checks or complete Darwin closures.
 | One Darwin host | `nix run .#deploy -- build laptop` (or `desktop`) |
 | Linux home profile | `nix flake check --all-systems --no-build`, plus `nix eval --raw .#homeConfigurations.<name>.activationPackage.drvPath` (and build on a Linux builder) |
 | Exported package | `nix build --no-link .#<package>` |
-| Runtime scripts, skills, or helpers | Build matching `.#checks.<system>.<check>` (`ai-agent-skills`, `docker-credential-ghcr`, `ensure-linger`, `hermes-runtime`, `sing-box-runtime`, `ssh-authorized-keys`) |
+| Runtime scripts, skills, or helpers | Build matching `.#checks.<system>.<check>` (`ai-agent-skills`, `deploy-runtime`, `docker-credential-ghcr`, `ensure-linger`, `hermes-runtime`, `host-secrets`, `sing-box-runtime`, `ssh-authorized-keys`, `ssh-reverse-tunnel`) |

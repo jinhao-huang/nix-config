@@ -14,7 +14,8 @@ existing SSH session open until a new connection succeeds after activation.
 Prepare enabled features before switching:
 
 - **sing-box**: if `singBox.enable` is set, prepare the [input files below](#sing-box-inputs).
-- **Hermes**: if `hermes.enable` is set, [publish Dashboard credentials](#hermes) before switching.
+- **Hermes**: if `hermes.enable` is set, [publish host credentials](#host-secrets-and-hermes) before switching.
+- **Reverse SSH tunnel**: if `sshReverseTunnel.tunnels` is set, [publish tunnel credentials](#reverse-ssh-tunnel) before switching (or start the unit afterward).
 - **GHCR**: set `dockerGhcr` in the inventory if needed; authenticate after
   activation. The host provides Docker and Compose.
 - **Tailscale**: if `tailnetHost` is set, check the MagicDNS hostname in the
@@ -50,9 +51,14 @@ nix --extra-experimental-features "nix-command flakes" \
   run .#deploy -- switch "$deploy_host" -b before-hm
 ```
 
-`-b before-hm` backs up conflicting files. Add `-n` for a dry run. Open a new
-shell after activation to load managed commands and environment variables. For
-routine changes, use the [build and switch flow](../README.md#build-and-switch).
+`-b before-hm` backs up conflicting files. Add `-n` for a dry run. On hosts
+with a running `systemd --user` manager, `deploy switch` builds in the
+foreground and activates in a detached transient unit
+(`nix-config-deploy-switch.service`) so restarting `tailscaled` or a reverse
+tunnel cannot abort activation mid-flight; inspect
+`$XDG_RUNTIME_DIR/nix-config-deploy/last-switch.log` if your SSH session drops.
+Open a new shell after activation to load managed commands and environment
+variables. For routine changes, use the [build and switch flow](../README.md#build-and-switch).
 
 ## Shell and SSH
 
@@ -65,10 +71,32 @@ loads Home Manager session variables in both interactive and non-interactive
 Bash/Zsh SSH sessions so `systemctl --user`, `tailscale-user`, and `with-proxy`
 work directly.
 
-Activation combines `authorizedKeyFiles` into a user-owned regular
+Activation combines `authorizedKeyFiles` and any module-contributed restricted
+entries (such as reverse-tunnel relay keys) into a user-owned regular
 `~/.ssh/authorized_keys` (`0600` inside `0700` `~/.ssh`), avoiding Nix store
 symlinks that fail OpenSSH `StrictModes`. The system SSH daemon must read that
 path and listen on `127.0.0.1:22`.
+
+## Reverse SSH tunnel
+
+See [reverse SSH tunnel](../modules/ssh-reverse-tunnel/README.md) for the
+architecture, security boundary, and key rotation steps.
+
+1. Switch the relay host first so its `0700` state directory and restricted
+   `authorized_keys` command are active.
+2. Publish the target host's credentials from a Mac signed in to Proton Pass
+   (pass `--ssh-host <backup-alias>` during initial bootstrap before the tunnel
+   is online):
+
+   ```sh
+   nix run .#host-secrets -- iscas-r750xa --ssh-host iscas-r750xa-ts
+   ```
+3. Switch the target host (or start `ssh-reverse-tunnel-iscas-r750xa.service` if
+   the credentials were published after activation) and verify it is active:
+
+   ```sh
+   systemctl --user status ssh-reverse-tunnel-iscas-r750xa
+   ```
 
 ## Tailscale
 
@@ -102,18 +130,21 @@ If GHCR integration is enabled, complete
 [GitHub CLI authentication](../modules/docker-ghcr/README.md#authenticate)
 before pulling private images.
 
-## Hermes
+## Host secrets and Hermes
 
-From a Mac signed in to Proton Pass, publish the Linux host's credentials before
+From a Mac signed in to Proton Pass, publish a Linux host's credentials before
 its first switch and after each rotation:
 
 ```sh
-nix run .#hermes-secrets -- example-host
+nix run .#host-secrets -- example-host
 ```
 
-Use the Linux inventory key as the SSH alias (add a temporary entry in
-`~/.ssh/config.local` on the Mac before tailnet enrollment). The publisher
-replaces `hermesCredentialFile` over SSH, and Linux reads it on `switch`.
+Use `--ssh-host <alias>` (for example `iscas-r750xa-ts`) if the primary SSH
+alias is not yet reachable, or `--only hermes` / `--only tunnel` to update one
+group. If adding a temporary direct `Host iscas-r750xa` override in
+`~/.ssh/config.local`, include `ProxyCommand none` so OpenSSH does not inherit
+the managed jump command. The publisher atomically writes `0600` files over SSH
+and Linux reads them on `switch`.
 
 With MagicDNS and HTTPS certificates enabled, confirm the Serve mapping before
 granting your identity access to TCP `9119` (restrict direct access to the

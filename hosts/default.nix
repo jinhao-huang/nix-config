@@ -3,11 +3,42 @@
   local ? { },
 }:
 let
+  tailnetDomain = "bison-agama.ts.net";
+  mkTailnetHost = name: "${name}.${tailnetDomain}";
   sshKeys = import ./public-keys;
-  sshHosts = import ./ssh.nix { inherit sshKeys; };
+  hostKeys = import ./host-keys;
+  reverseTunnels = {
+    iscas-r750xa = rec {
+      targetHost = "iscas-r750xa";
+      relayHost = "iscas-square";
+      relayUser = "huangjh26";
+      relayHomeDirectory = "/home/huangjh26";
+      relayHostKeyAlias = "iscas-square";
+      relayHostKeyFile = hostKeys.iscas-square;
+      stateRelativePath = ".local/state/ssh-reverse-tunnel/iscas-r750xa";
+      stateDir = "${relayHomeDirectory}/${stateRelativePath}";
+      socketPath = "${stateDir}/current.sock";
+      publicKeyFile = sshKeys.r750xa-tunnel;
+      protonPassItem = "pass://Dev/SSH Reverse Tunnel iscas-r750xa";
+    };
+  };
+  sshHosts = import ./ssh.nix {
+    inherit
+      hostKeys
+      mkTailnetHost
+      reverseTunnels
+      sshKeys
+      ;
+  };
   inventories = {
-    darwin = import ./darwin.nix { inherit sshKeys sshHosts; };
-    linux = import ./linux.nix { inherit sshKeys sshHosts; };
+    darwin = import ./darwin.nix { inherit mkTailnetHost sshKeys; };
+    linux = import ./linux.nix {
+      inherit
+        mkTailnetHost
+        reverseTunnels
+        sshKeys
+        ;
+    };
   };
   hostNames = lib.concatMap builtins.attrNames (builtins.attrValues inventories);
   unknownHosts = lib.subtractLists hostNames (builtins.attrNames local);
@@ -42,4 +73,10 @@ let
   ) inventories;
 in
 # Validate every override entry, including overrides for a different build target.
-builtins.deepSeq overrides (merged // { ssh = sshHosts; })
+builtins.deepSeq overrides (
+  merged
+  // {
+    ssh = sshHosts;
+    inherit reverseTunnels;
+  }
+)

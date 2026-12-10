@@ -1,4 +1,4 @@
-{ sshKeys, sshHosts }:
+{ mkTailnetHost, sshKeys }:
 let
   common = {
     system = "aarch64-darwin";
@@ -23,7 +23,7 @@ in
     ];
   };
   desktop = common // {
-    tailnetHost = sshHosts.mac-mini.settings.HostName;
+    tailnetHost = mkTailnetHost "mac-mini";
     musicLibrary = {
       checkout = "${common.homeDirectory}/Codes/personal/metaweave";
       nasHost = "fn-evo2";

@@ -67,6 +67,7 @@ in
     ../../modules/docker-ghcr
     ../../modules/deepseek-harness
     ../../modules/sing-box
+    ../../modules/ssh-reverse-tunnel
     ../../modules/tailscale/home-manager.nix
   ];
 

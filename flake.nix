@@ -155,8 +155,9 @@ rec {
         in
         {
           deploy = pkgs.callPackage ./packages/deploy { nix = pkgs.lixPackageSets.stable.lix; };
-          hermes-secrets = pkgs.callPackage ./packages/hermes-secrets {
+          host-secrets = pkgs.callPackage ./packages/host-secrets {
             linuxHosts = hosts.linux;
+            reverseTunnels = hosts.reverseTunnels;
             protonPass = unstablePkgs.proton-pass-cli;
           };
           proton-pass-cli = unstablePkgs.proton-pass-cli;
@@ -176,7 +177,11 @@ rec {
             {
               home.username = host.username;
               home.homeDirectory = host.homeDirectory;
-              modules.ssh.authorizedKeyFiles = host.authorizedKeyFiles or null;
+              modules.ssh.authorizedKeys = nixpkgs.lib.mkIf (host ? authorizedKeyFiles) {
+                enable = true;
+                keyFiles = host.authorizedKeyFiles;
+              };
+              modules.ssh-reverse-tunnel = host.sshReverseTunnel or { };
               modules.docker-ghcr = host.dockerGhcr or { };
               modules.deepseek-harness = (host.deepseekHarness or { }) // {
                 package = llm-agents.packages.${host.system}.dsh;
@@ -194,13 +199,16 @@ rec {
         in
         {
           ai-agent-skills = pkgs.callPackage ./modules/ai-agents/checks { };
+          deploy-runtime = pkgs.callPackage ./packages/deploy/tests.nix { };
           docker-credential-ghcr = pkgs.callPackage ./modules/docker-ghcr/tests.nix { };
           ensure-linger = pkgs.callPackage ./profiles/home/tests.nix { };
           hermes-runtime = pkgs.callPackage ./modules/hermes/tests.nix {
             hermesAgent = hermes-agent;
           };
+          host-secrets = pkgs.callPackage ./packages/host-secrets/tests.nix { };
           sing-box-runtime = pkgs.callPackage ./modules/sing-box/tests.nix { };
           ssh-authorized-keys = pkgs.callPackage ./modules/ssh/tests.nix { };
+          ssh-reverse-tunnel = pkgs.callPackage ./modules/ssh-reverse-tunnel/tests.nix { };
         }
         // nixpkgs.lib.mapAttrs' (
           name: _: nixpkgs.lib.nameValuePair "${name}-home" self.homeConfigurations.${name}.activationPackage
