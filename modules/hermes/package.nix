@@ -6,25 +6,31 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   hermesPackage = llmAgents.packages.${system}.hermes-agent;
   hermesPython = llmAgents.inputs.nixpkgs.legacyPackages.${system}.python3;
-  stockPython = hermesPython.withPackages (_: hermesPackage.dependencies);
+  stockPython = hermesPackage.pythonEnv;
   hermesVenv = stockPython.override (args: {
-    extraLibs = args.extraLibs ++ [ hermesPython.pkgs.packaging ];
-    postBuild = ''
-      printf '%s\n' ${hermesPackage}/${hermesPython.sitePackages} > "$out/${hermesPython.sitePackages}/hermes.pth"
+    postBuild = (args.postBuild or "") + ''
+      printf '%s\n' ${hermesPackage.unwrapped}/${hermesPython.sitePackages} > "$out/${hermesPython.sitePackages}/hermes.pth"
     '';
   });
 in
 pkgs.symlinkJoin {
   inherit (hermesPackage) name meta;
   paths = [ hermesPackage ];
-  # Chat resets PYTHONPATH before launching the gateway via HERMES_PYTHON.
+  # Subprocesses launched via HERMES_PYTHON import Hermes modules without PYTHONPATH.
   postBuild = ''
+    rm -rf "$out/libexec"
+    mkdir -p "$out/libexec/hermes-agent"
     for program in hermes hermes-agent hermes-acp; do
-      rm "$out/bin/$program"
+      rm -f "$out/bin/$program"
+      substitute ${hermesPackage}/libexec/hermes-agent/"$program" "$out/libexec/hermes-agent/$program" \
+        --replace-fail "#!${stockPython}/bin/python3" "#!${hermesVenv}/bin/python3" \
+        --replace-fail "${hermesPackage}/bin/$program" "$out/bin/$program"
+      chmod +x "$out/libexec/hermes-agent/$program"
       substitute ${hermesPackage}/bin/"$program" "$out/bin/$program" \
         --replace-fail "export HERMES_PYTHON='${stockPython}/bin/python3'" \
                        "export HERMES_PYTHON='${hermesVenv}/bin/python3'" \
-        --replace-fail 'exec -a "$0"' 'exec "$HERMES_PYTHON"'
+        --replace-fail "${hermesPackage}/libexec/hermes-agent/$program" \
+                       "$out/libexec/hermes-agent/$program"
       chmod +x "$out/bin/$program"
     done
   '';

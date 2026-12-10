@@ -74,9 +74,10 @@ wrapped by [package.nix](package.nix) with the Home Manager module from
 `hermes-agent`.
 
 When updating `llm-agents`, test the unpatched cached Hermes package:
-`HERMES_PYTHON` must import `packaging` with `PYTHONPATH` unset, and a new
-Dashboard chat must reply with authentication enabled. Once upstream satisfies
-both and exposes `hermesVenv`, remove the wrapper in [package.nix](package.nix).
+`HERMES_PYTHON` must import `packaging` and `hermes_cli` with `PYTHONPATH`
+unset, and a new Dashboard chat must reply with authentication enabled. Once
+upstream satisfies both and exposes `hermesVenv`, remove the wrapper in
+[package.nix](package.nix).
 
 ## Data paths and removal
 
