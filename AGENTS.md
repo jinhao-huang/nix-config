@@ -12,6 +12,9 @@ and Linux user environments with standalone Home Manager.
   build a Darwin system closure.
 - For setup, activation, and input updates, start at [README.md](README.md).
   Option types, defaults, and descriptions live directly in the owning Nix module declarations.
+- When adding, changing, or removing repeatable manual setup or module
+  maintenance steps, read and update the owning runbook
+  ([macOS](docs/darwin.md), [Linux](docs/linux.md), or the module's `README.md`).
 
 ## Implementation rules
 
@@ -45,7 +48,11 @@ in Nix option declarations, platform runbooks in `docs/darwin.md` and
 `docs/linux.md`, architecture and validation in `docs/development.md`, and
 feature-specific maintenance beside its module. Link rather than duplicate.
 Keep `README.md` short for setup and routine commands. Treat bundled skills and
-agent prompts as deployed project inputs, not general project docs.
+agent prompts as deployed project inputs, not general project docs. A change is
+complete only after every repeatable non-declarative step needed on a new or
+rebuilt machine (prerequisites, logins, secrets, GUI settings, or verification)
+is recorded in its owning runbook—and removed when the feature is deleted—rather
+than left only in the final reply.
 
 Use Conventional Commits, scoped to the affected module or package when useful.
 PR descriptions explain configuration impact, validation, and lockfile updates.
