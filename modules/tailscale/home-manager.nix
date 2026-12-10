@@ -67,7 +67,11 @@ in
 
     systemd.user.services = {
       tailscaled = {
-        Unit.Description = "Tailscale userspace networking";
+        Unit = {
+          Description = "Tailscale userspace networking";
+          # Restart atomically so an interrupted SSH session never leaves tailscaled stopped.
+          X-SwitchMethod = "restart";
+        };
         Service = {
           ExecStart = lib.escapeShellArgs (
             [

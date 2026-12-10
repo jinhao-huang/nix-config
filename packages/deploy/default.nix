@@ -1,17 +1,26 @@
 {
   lib,
+  stdenv,
   coreutils,
   git,
   nix,
+  python3,
+  systemd ? null,
   writeShellApplication,
 }:
+let
+  isLinux = stdenv.hostPlatform.isLinux;
+in
+assert lib.assertMsg (!isLinux || systemd != null) "packages/deploy requires systemd on Linux.";
 writeShellApplication {
   name = "deploy";
   runtimeInputs = [
     coreutils
     git
     nix
-  ];
+    python3
+  ]
+  ++ lib.optionals isLinux [ systemd ];
   text = ''
     usage() {
       echo "Usage: nix run .#deploy -- {build|switch} HOST [COMMAND_OPTIONS...]"
@@ -93,8 +102,21 @@ writeShellApplication {
       exec sudo -H "$cli/bin/darwin-rebuild" switch "$@" \
         --flake "$repo_root#$host" "''${local_flags[@]}"
     else
-      exec "$cli/bin/home-manager" switch "$@" \
-        --flake "$repo_root#$host" "''${local_flags[@]}"
+      local_flags_json=$(python3 -c 'import json, sys; print(json.dumps(sys.argv[1:]))' "''${local_flags[@]}")
+      exec ${lib.getExe python3} ${./switch-linux.py} \
+        --repo-root "$repo_root" \
+        --host "$host" \
+        --cli "$cli" \
+        --nix ${lib.escapeShellArg (lib.getExe nix)} \
+        --systemctl ${
+          lib.escapeShellArg (if isLinux then lib.getExe' systemd "systemctl" else "systemctl")
+        } \
+        --systemd-run ${
+          lib.escapeShellArg (if isLinux then lib.getExe' systemd "systemd-run" else "systemd-run")
+        } \
+        --build-attr "$configuration.$build_attribute" \
+        --local-flags-json "$local_flags_json" \
+        -- "$@"
     fi
   '';
   meta = {
