@@ -22,6 +22,7 @@ in
 
   home.stateVersion = "25.05";
   home.sessionPath = [ "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin" ];
+  home.sessionVariables.T3CODE_TELEMETRY_ENABLED = "false";
   home.packages = [
     # Keep Ghostty's terminal definition available to incoming SSH sessions even
     # though the application itself is installed through Homebrew.
@@ -43,6 +44,14 @@ in
     };
   };
   programs.gpg.enable = true;
+  programs.t3code = {
+    enable = true;
+    package = null; # T3 Code is installed through Homebrew on macOS.
+    mutableUserSettings = true;
+    userSettings = {
+      enableProviderUpdateChecks = false;
+    };
+  };
 
   modules.proton-pass.enable = true;
   modules.ssh.hosts = sshHosts;

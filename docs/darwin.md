@@ -154,6 +154,11 @@ the music root, and use the configured `nasHost` SSH alias for in-place NAS work
   disables telemetry, extra session-log uploads, and Desktop analytics.
 - **MiniMax Code**: sign in once in a new shell with `mcode login --region cn`
   (or set `MCODE_PROVIDER_API_KEY`).
+- **T3 Code**: installed by Homebrew; [the macOS home profile](../profiles/home/darwin.nix)
+  disables telemetry and provider update checks while keeping user settings
+  writable. On first launch, configure a local ACP provider running `mcode`
+  with argument `acp` (after signing in to MiniMax Code) and enable the
+  built-in **Pi** provider.
 
 ## Maintenance and recovery
 

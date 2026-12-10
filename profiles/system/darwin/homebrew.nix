@@ -98,6 +98,7 @@
       "raycast"
       "rustdesk"
       "surge"
+      "t3-code"
       "tableplus"
       "tower"
       "typora"
