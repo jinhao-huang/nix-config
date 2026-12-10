@@ -71,6 +71,7 @@ rec {
           inherit system;
           config = nixpkgsConfig;
         };
+      unstablePkgsBySystem = forAllSystems (mkPkgs nixpkgs-unstable);
       configurationRevision = self.rev or self.dirtyRev or null;
       homeExtraSpecialArgs = host: {
         homeManagerUnstable = home-manager-unstable;
@@ -89,12 +90,14 @@ rec {
         }:
         let
           agentPackages = llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+          unstablePkgs = unstablePkgsBySystem.${pkgs.stdenv.hostPlatform.system};
           hermes = config.services.hermes-agent;
         in
         {
           home.packages = [
             agentPackages.tuicr
             agentPackages.code-review-graph
+            unstablePkgs.typst
           ];
           modules.pi.defaults = host.pi;
           programs.pi-coding-agent.package = agentPackages.pi;
@@ -110,7 +113,7 @@ rec {
       mkDarwinConfiguration =
         host:
         let
-          unstablePkgs = mkPkgs nixpkgs-unstable host.system;
+          unstablePkgs = unstablePkgsBySystem.${host.system};
         in
         nix-darwin.lib.darwinSystem {
           specialArgs = {
@@ -136,7 +139,6 @@ rec {
                   ./profiles/home/darwin.nix
                   sharedHome
                 ];
-                home.packages = [ unstablePkgs.typst ];
                 modules.proton-pass.package = unstablePkgs.proton-pass-cli;
               };
             }
@@ -148,7 +150,7 @@ rec {
         system:
         let
           pkgs = mkPkgs nixpkgs system;
-          unstablePkgs = mkPkgs nixpkgs-unstable system;
+          unstablePkgs = unstablePkgsBySystem.${system};
         in
         {
           deploy = pkgs.callPackage ./packages/deploy { nix = pkgs.lixPackageSets.stable.lix; };

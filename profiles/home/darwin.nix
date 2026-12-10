@@ -26,10 +26,7 @@ in
     # Keep Ghostty's terminal definition available to incoming SSH sessions even
     # though the application itself is installed through Homebrew.
     pkgs.ghostty-bin.terminfo
-    pkgs.jetbrains-mono
     pkgs.lima
-    pkgs.source-han-sans
-    pkgs.source-han-serif
   ];
 
   programs.ghostty = {

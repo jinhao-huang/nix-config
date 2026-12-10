@@ -40,6 +40,14 @@ let
     ];
     text = builtins.readFile ./ensure-linger.sh;
   };
+  # Minimal Linux hosts may omit /etc/fonts; provide a root fonts.conf whose
+  # conf.d (50-user.conf) loads Home Manager's XDG fontconfig entries. Link it
+  # at a stable XDG path so lingering sessions survive nix-collect-garbage.
+  fontconfigFile = pkgs.makeFontsConf {
+    fontDirectories = [ ];
+    includes = [ "${pkgs.fontconfig.out}/etc/fonts/conf.d" ];
+  };
+  fontconfigRoot = "${config.xdg.configHome}/fontconfig/root.conf";
   servicePorts =
     lib.optional config.modules.sing-box.enable config.modules.sing-box.listenPort
     ++ lib.optionals (deepseekHarness.enable && deepseekHarness.service.enable) [
@@ -63,7 +71,24 @@ in
   ];
 
   home.stateVersion = "26.05";
-  home.sessionVariables.XDG_RUNTIME_DIR = "\${XDG_RUNTIME_DIR:-/run/user/$(${lib.getExe' pkgs.coreutils "id"} -u)}";
+  xdg.configFile."fontconfig/root.conf".source = fontconfigFile;
+  home.sessionVariables = {
+    FONTCONFIG_FILE = "\${FONTCONFIG_FILE:-${fontconfigRoot}}";
+    XDG_RUNTIME_DIR = "\${XDG_RUNTIME_DIR:-/run/user/$(${lib.getExe' pkgs.coreutils "id"} -u)}";
+  };
+  systemd.user.sessionVariables.FONTCONFIG_FILE = "\${FONTCONFIG_FILE:-${fontconfigRoot}}";
+
+  fonts.fontconfig = {
+    enable = true;
+    defaultFonts = {
+      sansSerif = [ "Source Han Sans SC" ];
+      serif = [ "Source Han Serif SC" ];
+      monospace = [
+        "JetBrains Mono"
+        "Source Han Sans SC"
+      ];
+    };
+  };
 
   programs.bash = {
     enable = true;
@@ -180,7 +205,10 @@ in
     "flakes"
   ];
 
-  home.packages = [ pkgs.ncurses ];
+  home.packages = [
+    pkgs.fontconfig
+    pkgs.ncurses
+  ];
   home.sessionSearchVariables.TERMINFO_DIRS = [
     "${config.home.profileDirectory}/share/terminfo"
     "/etc/terminfo"

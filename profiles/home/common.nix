@@ -18,6 +18,7 @@ in
     pkgs.curl
     pkgs.file
     pkgs.htop
+    pkgs.jetbrains-mono
     pkgs.jq
     pkgs.lsof
     pkgs.ncdu
@@ -28,6 +29,8 @@ in
     pnpm.nodejs-slim
     pkgs.rsync
     pkgs.rustup
+    pkgs.source-han-sans
+    pkgs.source-han-serif
     pkgs.unzip
   ];
 
