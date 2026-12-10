@@ -25,7 +25,7 @@ reachable Linux relay host without fixed loopback TCP ports or root access to
 - The relay host's system `sshd` must allow Unix-socket forwarding
   (`AllowStreamLocalForwarding yes`, the OpenSSH default).
 - The relay `authorized_keys` entry sets
-  `restrict,port-forwarding,permitopen="127.0.0.1:0",command="..."`, blocking
+  `restrict,port-forwarding,permitopen="127.0.0.1:1",command="..."`, blocking
   shells, arbitrary commands, and TCP local/dynamic forwarding. OpenSSH does
   not yet enforce `permitopen` on local Unix-socket forwarding, so treat the
   target's tunnel private key as privileged with respect to the relay user

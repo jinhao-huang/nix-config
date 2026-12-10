@@ -56,7 +56,7 @@ let
       options = [
         "restrict"
         "port-forwarding"
-        ''permitopen="127.0.0.1:0"''
+        ''permitopen="127.0.0.1:1"''
         ''command="${lib.getExe publishScript}"''
       ];
       keyFile = relay.publicKeyFile;
