@@ -4,12 +4,34 @@
   coreutils,
   git,
   nix,
+  nixOptions ? { },
   python3,
   systemd ? null,
   writeShellApplication,
 }:
 let
   isLinux = stdenv.hostPlatform.isLinux;
+  formatNixOptionValue =
+    value:
+    if builtins.isList value then
+      lib.concatMapStringsSep " " formatNixOptionValue value
+    else if builtins.isBool value then
+      lib.boolToString value
+    else
+      toString value;
+  nixOptionArgs = lib.concatLists (
+    lib.mapAttrsToList (
+      name: value:
+      if value == null then
+        [ ]
+      else
+        [
+          "--option"
+          name
+          (formatNixOptionValue value)
+        ]
+    ) nixOptions
+  );
 in
 assert lib.assertMsg (!isLinux || systemd != null) "packages/deploy requires systemd on Linux.";
 writeShellApplication {
@@ -74,6 +96,7 @@ writeShellApplication {
     fi
 
     nix_command=(nix --extra-experimental-features 'nix-command flakes')
+    nix_option_flags=(${lib.escapeShellArgs nixOptionArgs})
     local_flags=()
     local_inventory="$repo_root/hosts/inventory.local.nix"
     if [[ -e $local_inventory || -L $local_inventory ]]; then
@@ -91,7 +114,7 @@ writeShellApplication {
 
     configuration="$repo_root#$configurations.$host"
     if [[ $action == build ]]; then
-      exec "''${nix_command[@]}" build --no-link "$@" "''${local_flags[@]}" \
+      exec "''${nix_command[@]}" build --no-link "''${nix_option_flags[@]}" "$@" "''${local_flags[@]}" \
         "$configuration.$build_attribute"
     fi
 
@@ -99,7 +122,7 @@ writeShellApplication {
     cli=$("''${nix_command[@]}" build --no-link --print-out-paths \
       "''${local_flags[@]}" "$configuration.$cli_attribute")
     if [[ $configurations == darwinConfigurations ]]; then
-      exec sudo -H "$cli/bin/darwin-rebuild" switch "$@" \
+      exec sudo -H "$cli/bin/darwin-rebuild" switch "''${nix_option_flags[@]}" "$@" \
         --flake "$repo_root#$host" "''${local_flags[@]}"
     else
       local_flags_json=$(python3 -c 'import json, sys; print(json.dumps(sys.argv[1:]))' "''${local_flags[@]}")
@@ -116,6 +139,7 @@ writeShellApplication {
         } \
         --build-attr "$configuration.$build_attribute" \
         --local-flags-json "$local_flags_json" \
+        --nix-options-json ${lib.escapeShellArg (builtins.toJSON nixOptionArgs)} \
         -- "$@"
     fi
   '';

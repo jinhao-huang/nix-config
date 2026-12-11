@@ -70,6 +70,21 @@ def should_run_foreground(hm_args: list[str]) -> bool:
     return any(arg in FOREGROUND_FLAGS for arg in hm_args)
 
 
+def extract_nix_options(hm_args: list[str]) -> list[str]:
+    extracted: list[str] = []
+    idx = 0
+    while idx < len(hm_args):
+        arg = hm_args[idx]
+        if arg == "--":
+            break
+        if arg == "--option" and idx + 2 < len(hm_args):
+            extracted.extend(hm_args[idx : idx + 3])
+            idx += 3
+            continue
+        idx += 1
+    return extracted
+
+
 def systemd_user_available(systemctl: str, env: dict[str, str]) -> bool:
     try:
         res = subprocess.run(
@@ -169,9 +184,11 @@ def run_activation_worker(log_file: Path, status_file: Path, hm_cmd: list[str]) 
 
 def run_detached_switch(args: argparse.Namespace, hm_args: list[str]) -> int:
     local_flags: list[str] = json.loads(args.local_flags_json)
+    nix_option_flags: list[str] = json.loads(args.nix_options_json)
     hm_cmd = [
         f"{args.cli}/bin/home-manager",
         "switch",
+        *nix_option_flags,
         *hm_args,
         "--flake",
         f"{args.repo_root}#{args.host}",
@@ -198,6 +215,8 @@ def run_detached_switch(args: argparse.Namespace, hm_args: list[str]) -> int:
             "nix-command flakes",
             "build",
             "--no-link",
+            *nix_option_flags,
+            *extract_nix_options(hm_args),
             *local_flags,
             args.build_attr,
         ]
@@ -314,6 +333,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--systemd-run")
     parser.add_argument("--build-attr")
     parser.add_argument("--local-flags-json", default="[]")
+    parser.add_argument("--nix-options-json", default="[]")
     args = parser.parse_args(own_args)
 
     if args.run_activation:

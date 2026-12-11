@@ -99,6 +99,9 @@ Run from the repository root. Register new files with Git before flake commands;
 Git flakes ignore untracked paths. For Nix changes, run `nixfmt --check` on
 every touched Nix file. Use `nix flake check --all-systems --no-build` as the
 baseline evaluation; it does not build checks or complete Darwin closures.
+Activated hosts persist `cache.numtide.com` in `nix.conf`; on an unactivated
+host, prefer `nix run .#deploy -- build <host>` so binary cache options are
+passed automatically.
 
 | Change | Additional validation before switching |
 | --- | --- |

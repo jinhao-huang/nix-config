@@ -1,12 +1,5 @@
-rec {
+{
   description = "Jinhao macOS and Linux environments";
-
-  nixConfig = {
-    extra-substituters = [ "https://cache.numtide.com?priority=50" ];
-    extra-trusted-public-keys = [
-      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
-    ];
-  };
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
@@ -64,6 +57,12 @@ rec {
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       nixpkgsConfig = {
         allowUnfree = true;
+      };
+      binaryCaches = {
+        extra-substituters = [ "https://cache.numtide.com?priority=50" ];
+        extra-trusted-public-keys = [
+          "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+        ];
       };
       mkPkgs =
         source: system:
@@ -125,7 +124,7 @@ rec {
           };
           modules = [
             {
-              nix.settings = nixConfig;
+              nix.settings = binaryCaches;
               nixpkgs.config = nixpkgsConfig;
               modules.mas-apps.package = unstablePkgs.mas;
             }
@@ -154,7 +153,10 @@ rec {
           unstablePkgs = unstablePkgsBySystem.${system};
         in
         {
-          deploy = pkgs.callPackage ./packages/deploy { nix = pkgs.lixPackageSets.stable.lix; };
+          deploy = pkgs.callPackage ./packages/deploy {
+            nix = pkgs.lixPackageSets.stable.lix;
+            nixOptions = binaryCaches;
+          };
           host-secrets = pkgs.callPackage ./packages/host-secrets {
             linuxHosts = hosts.linux;
             reverseTunnels = hosts.reverseTunnels;
@@ -177,6 +179,7 @@ rec {
             {
               home.username = host.username;
               home.homeDirectory = host.homeDirectory;
+              nix.settings = binaryCaches;
               modules.ssh.authorizedKeys = nixpkgs.lib.mkIf (host ? authorizedKeyFiles) {
                 enable = true;
                 keyFiles = host.authorizedKeyFiles;

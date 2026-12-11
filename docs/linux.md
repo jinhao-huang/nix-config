@@ -7,8 +7,11 @@ module options are declared directly under [modules/](../modules).
 
 ## Before first activation
 
-Nix or Lix and Git must already be available. Check `username`, `homeDirectory`,
-and `authorizedKeyFiles` in [hosts/linux.nix](../hosts/linux.nix). Keep an
+Nix or Lix and Git must already be available. Using the `cache.numtide.com`
+binary cache for `llm-agents` packages requires the account to be in the host
+Nix daemon's `trusted-users` (otherwise Nix falls back to building those
+packages from source). Check `username`, `homeDirectory`, and
+`authorizedKeyFiles` in [hosts/linux.nix](../hosts/linux.nix). Keep an
 existing SSH session open until a new connection succeeds after activation.
 
 Prepare enabled features before switching:

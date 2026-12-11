@@ -40,6 +40,7 @@ class DeployLinuxSwitchTests(unittest.TestCase):
         )
         self.args_log = self.root / "systemd-run-args.json"
         self.build_log = self.root / "build-args.json"
+        self.hm_log = self.root / "hm-args.json"
 
         self.fake_nix = self.root / "fake-nix"
         self.fake_nix.write_text(
@@ -87,7 +88,8 @@ class DeployLinuxSwitchTests(unittest.TestCase):
         self.fake_hm = self.fake_cli / "bin" / "home-manager"
         self.fake_hm.write_text(
             f"#!{sys.executable}\n"
-            "import os, sys, time\n"
+            "import json, os, sys, time\n"
+            f"open({str(self.hm_log)!r}, 'w').write(json.dumps(sys.argv[1:]))\n"
             "print('line-1: starting activation', flush=True)\n"
             "time.sleep(0.15)\n"
             "print('line-2: completed activation', flush=True)\n"
@@ -194,6 +196,161 @@ class DeployLinuxSwitchTests(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 7)
         self.assertIn("line-2: completed activation", res.stdout)
+
+    def test_nix_options_injected_into_build_and_hm_before_user_args(self):
+        nix_opts = [
+            "--option",
+            "extra-substituters",
+            "https://cache.numtide.com?priority=50",
+            "--option",
+            "extra-trusted-public-keys",
+            "niks3.numtide.com-1:testkey",
+        ]
+        env = dict(os.environ, XDG_RUNTIME_DIR=str(self.runtime_dir))
+        res = subprocess.run(
+            [
+                sys.executable,
+                str(Path(__file__).with_name("switch-linux.py")),
+                "--repo-root",
+                str(self.root),
+                "--host",
+                "iscas-r750xa",
+                "--cli",
+                str(self.fake_cli),
+                "--nix",
+                str(self.fake_nix),
+                "--systemctl",
+                str(self.fake_systemctl),
+                "--systemd-run",
+                str(self.fake_systemd_run),
+                "--build-attr",
+                f"{self.root}#homeConfigurations.iscas-r750xa.activationPackage",
+                "--local-flags-json",
+                "[]",
+                "--nix-options-json",
+                json.dumps(nix_opts),
+                "--",
+                "-b",
+                "before-hm",
+                "--option",
+                "substituters",
+                "https://cache.nixos.org",
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+
+        user_override = ["--option", "substituters", "https://cache.nixos.org"]
+        build_args = json.loads(self.build_log.read_text())
+        self.assertEqual(
+            build_args[:4],
+            ["--extra-experimental-features", "nix-command flakes", "build", "--no-link"],
+        )
+        self.assertEqual(build_args[4 : 4 + len(nix_opts)], nix_opts)
+        self.assertEqual(
+            build_args[4 + len(nix_opts) : 4 + len(nix_opts) + len(user_override)],
+            user_override,
+        )
+        self.assertNotIn("-b", build_args)
+
+        hm_args = json.loads(self.hm_log.read_text())
+        self.assertEqual(hm_args[0], "switch")
+        self.assertEqual(hm_args[1 : 1 + len(nix_opts)], nix_opts)
+        self.assertEqual(
+            hm_args[1 + len(nix_opts) : 1 + len(nix_opts) + 2 + len(user_override)],
+            ["-b", "before-hm", *user_override],
+        )
+
+    def test_nix_options_injected_on_foreground_dry_run(self):
+        nix_opts = [
+            "--option",
+            "extra-substituters",
+            "https://cache.numtide.com?priority=50",
+        ]
+        env = dict(os.environ, XDG_RUNTIME_DIR=str(self.runtime_dir))
+        res = subprocess.run(
+            [
+                sys.executable,
+                str(Path(__file__).with_name("switch-linux.py")),
+                "--repo-root",
+                str(self.root),
+                "--host",
+                "iscas-r750xa",
+                "--cli",
+                str(self.fake_cli),
+                "--nix",
+                str(self.fake_nix),
+                "--systemctl",
+                str(self.fake_systemctl),
+                "--systemd-run",
+                str(self.fake_systemd_run),
+                "--build-attr",
+                f"{self.root}#homeConfigurations.iscas-r750xa.activationPackage",
+                "--local-flags-json",
+                "[]",
+                "--nix-options-json",
+                json.dumps(nix_opts),
+                "--",
+                "-n",
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertFalse(self.build_log.exists())
+        hm_args = json.loads(self.hm_log.read_text())
+        self.assertEqual(hm_args[1 : 1 + len(nix_opts)], nix_opts)
+        self.assertIn("-n", hm_args)
+        self.assertLess(hm_args.index("extra-substituters"), hm_args.index("-n"))
+
+    def test_nix_options_injected_on_non_systemd_fallback(self):
+        nix_opts = [
+            "--option",
+            "extra-substituters",
+            "https://cache.numtide.com?priority=50",
+        ]
+        offline_systemctl = self.root / "offline-systemctl"
+        offline_systemctl.write_text(f"#!{sys.executable}\nimport sys\nsys.exit(1)\n")
+        os.chmod(offline_systemctl, 0o755)
+        env = dict(os.environ, XDG_RUNTIME_DIR=str(self.runtime_dir))
+        res = subprocess.run(
+            [
+                sys.executable,
+                str(Path(__file__).with_name("switch-linux.py")),
+                "--repo-root",
+                str(self.root),
+                "--host",
+                "iscas-r750xa",
+                "--cli",
+                str(self.fake_cli),
+                "--nix",
+                str(self.fake_nix),
+                "--systemctl",
+                str(offline_systemctl),
+                "--systemd-run",
+                str(self.fake_systemd_run),
+                "--build-attr",
+                f"{self.root}#homeConfigurations.iscas-r750xa.activationPackage",
+                "--local-flags-json",
+                "[]",
+                "--nix-options-json",
+                json.dumps(nix_opts),
+                "--",
+                "-b",
+                "before-hm",
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertFalse(self.build_log.exists())
+        hm_args = json.loads(self.hm_log.read_text())
+        self.assertEqual(hm_args[1 : 1 + len(nix_opts)], nix_opts)
+        self.assertLess(hm_args.index("extra-substituters"), hm_args.index("-b"))
 
 
 if __name__ == "__main__":

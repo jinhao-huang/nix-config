@@ -31,16 +31,15 @@ nix --extra-experimental-features "nix-command flakes" \
 ## First activation
 
 Activate nix-darwin once after the preparation above. This command also works
-before `darwin-rebuild` is available:
+before `darwin-rebuild` is available and passes the `cache.numtide.com` binary
+cache options for the initial switch before `nix.settings` persists them:
 
 ```sh
 nix --extra-experimental-features "nix-command flakes" \
   run .#deploy -- switch "$deploy_host"
 ```
 
-Nix may ask to trust this flake's `cache.numtide.com` substituter and public
-key. Choose `Allow always` or `yes for now` if you trust the repository and
-cache. Restart the terminal after activation to load the environment.
+Restart the terminal after activation to load the environment.
 
 ## GitHub CLI
 
