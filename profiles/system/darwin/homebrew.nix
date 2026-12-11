@@ -102,6 +102,7 @@
       "tableplus"
       "tower"
       "typora"
+      "uuremote"
       "visual-studio-code"
       "zcode"
       "zed"
