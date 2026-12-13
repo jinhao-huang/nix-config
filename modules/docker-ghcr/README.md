@@ -1,46 +1,54 @@
-# GHCR authentication through GitHub CLI
+# GHCR authentication through `host-secrets`
 
-This module uses `gh` credentials to pull private images from GHCR. Home
-Manager installs `docker-credential-ghcr` and configures
+This module authenticates `docker pull` / `docker compose pull` against
+`ghcr.io` using a dedicated `read:packages`-only classic PAT stored in Proton
+Pass and published by `host-secrets` to a mode-`0600` file outside the Nix
+store. Home Manager installs `docker-credential-ghcr` and configures
 `credHelpers."ghcr.io" = "ghcr"` in `~/.docker/config.json`; Docker and Compose
-remain host-provided. Enable per host in [hosts/linux.nix](../../hosts/linux.nix):
+remain host-provided.
+
+> [!IMPORTANT]
+> Do **not** run `gh auth login --web --scopes read:packages` on shared Linux
+> hosts: GitHub CLI's web OAuth flow always attaches `repo`, `read:org`, and
+> `gist`, exposing every private code repository on the account. Decoupling
+> GHCR from `gh` keeps shared hosts at zero repository scope.
+
+## Configure
+
+Enable per host in [hosts/linux.nix](../../hosts/linux.nix):
 
 ```nix
 dockerGhcr = {
   enable = true;
   githubUser = "example-user";
+  tokenFile = "${homeDirectory}/.config/nix-config/docker-ghcr/token";
+  protonPassRef = "pass://Dev/GitHub GHCR Read Packages/token";
 };
 ```
 
-Tokens stay in `gh`'s runtime credential storage and never enter Docker config
-or the Nix store.
+## Create and publish the token
 
-## Authenticate
+1. Create a GitHub **Personal access token (classic)** with **only** the
+   `read:packages` scope (no `repo`, `gist`, or `read:org`).
+2. Save the token in Proton Pass (`Dev` vault) under the item and field
+   referenced by `dockerGhcr.protonPassRef` (for example item
+   `GitHub GHCR Read Packages`, field `token`).
+3. From a Mac signed in to Proton Pass, publish the token atomically (`0700`
+   directory, `0600` file) to the Linux host:
 
-After [Linux first activation](../../docs/linux.md#first-activation), log in as
-the configured GitHub account (prefix `gh` commands with `with-proxy` if needed):
+   ```sh
+   nix run .#host-secrets -- iscas-r750xa --only ghcr
+   ```
 
-```sh
-github_user=example-user
-gh auth login --hostname github.com --web \
-  --git-protocol ssh --skip-ssh-key --scopes read:packages
-gh auth status --hostname github.com
-```
-
-With an existing login, add the scope instead:
-
-```sh
-gh auth switch --hostname github.com --user "$github_user"
-gh auth refresh --hostname github.com --scopes read:packages
-```
-
-Then pull images normally with `docker compose pull` (without sudo).
+4. Pull images normally with `docker compose pull` (without sudo).
 
 ## Credential lifecycle
 
-Use `gh` for login, reauthorization, and logout (`gh auth logout --hostname github.com --user "$github_user"`);
-do not run `docker login` or `docker logout` for GHCR, and do not run
-`docker-credential-ghcr get` manually (its output contains the token).
+- **Rotate**: update the token in Proton Pass and re-run
+  `nix run .#host-secrets -- <host> --only ghcr`.
+- **Revoke**: delete the token on GitHub and remove `tokenFile` on the host.
+- Do not run `docker login` / `docker logout` for GHCR, and do not run
+  `docker-credential-ghcr get` manually (its output contains the token).
 
 Run protocol tests:
 

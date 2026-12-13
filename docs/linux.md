@@ -19,8 +19,7 @@ Prepare enabled features before switching:
 - **sing-box**: if `singBox.enable` is set, prepare the [input files below](#sing-box-inputs).
 - **Hermes**: if `hermes.enable` is set, [publish host credentials](#host-secrets-and-hermes) before switching.
 - **Reverse SSH tunnel**: if `sshReverseTunnel.tunnels` is set, [publish tunnel credentials](#reverse-ssh-tunnel) before switching (or start the unit afterward).
-- **GHCR**: set `dockerGhcr` in the inventory if needed; authenticate after
-  activation. The host provides Docker and Compose.
+- **GHCR**: if `dockerGhcr.enable` is set, [publish the GHCR token](#private-container-images) via `host-secrets --only ghcr`. The host provides Docker and Compose.
 - **Tailscale**: if `tailnetHost` is set, check the MagicDNS hostname in the
   inventory and enroll after activation.
 
@@ -129,9 +128,10 @@ Logs: `journalctl --user -u sing-box`; diagnostics:
 
 ## Private container images
 
-If GHCR integration is enabled, complete
-[GitHub CLI authentication](../modules/docker-ghcr/README.md#authenticate)
-before pulling private images.
+If GHCR integration is enabled, publish the `read:packages`-only classic PAT
+from Proton Pass via `nix run .#host-secrets -- <host> --only ghcr` (see
+[GHCR authentication](../modules/docker-ghcr/README.md)) before pulling private
+images. Do not run `gh auth login --web` on shared Linux hosts.
 
 ## Host secrets and Hermes
 
@@ -143,8 +143,8 @@ nix run .#host-secrets -- example-host
 ```
 
 Use `--ssh-host <alias>` (for example `iscas-r750xa-ts`) if the primary SSH
-alias is not yet reachable, or `--only hermes` / `--only tunnel` to update one
-group. If adding a temporary direct `Host iscas-r750xa` override in
+alias is not yet reachable, or `--only hermes` / `--only tunnel` / `--only ghcr`
+to update one group. If adding a temporary direct `Host iscas-r750xa` override in
 `~/.ssh/config.local`, include `ProxyCommand none` so OpenSSH does not inherit
 the managed jump command. The publisher atomically writes `0600` files over SSH
 and Linux reads them on `switch`.

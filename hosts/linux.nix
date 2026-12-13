@@ -18,6 +18,8 @@ in
     dockerGhcr = {
       enable = true;
       githubUser = "jinhao-huang";
+      tokenFile = "${homeDirectory}/.config/nix-config/docker-ghcr/token";
+      protonPassRef = "pass://Dev/GitHub GHCR Read Packages/token";
     };
     pi = { };
     deepseekHarness = {

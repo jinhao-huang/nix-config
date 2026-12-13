@@ -61,10 +61,23 @@ let
       ) matching
     );
 
+  ghcrSecretsFor =
+    host:
+    let
+      ghcr = host.dockerGhcr or { };
+      tokenFile = ghcr.tokenFile or "${host.homeDirectory}/.config/nix-config/docker-ghcr/token";
+    in
+    lib.optional ((ghcr.enable or false) && (ghcr.protonPassRef or null) != null) {
+      kind = "plain-secret";
+      group = "ghcr";
+      path = tokenFile;
+      reference = ghcr.protonPassRef;
+    };
+
   rawTargets = lib.mapAttrs (name: host: {
     username = host.username;
     defaultSshHost = name;
-    secrets = hermesSecretsFor host ++ tunnelSecretsFor name host;
+    secrets = hermesSecretsFor host ++ tunnelSecretsFor name host ++ ghcrSecretsFor host;
   }) linuxHosts;
 
   targets = lib.filterAttrs (_: target: target.secrets != [ ]) rawTargets;

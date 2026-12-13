@@ -83,6 +83,11 @@ def render_env_plain(proton_pass: str, fields: dict[str, str]) -> bytes:
     return "".join(entries).encode("utf-8")
 
 
+def render_plain_secret(proton_pass: str, reference: str) -> bytes:
+    value = validate_single_line(reference, fetch_reference(proton_pass, reference)).strip()
+    return f"{value}\n".encode("utf-8")
+
+
 def render_ssh_private_key(
     proton_pass: str,
     ssh_keygen: str,
@@ -120,6 +125,8 @@ def render_secret(proton_pass: str, ssh_keygen: str, spec: dict) -> bytes:
         return render_env_quoted(proton_pass, spec["fields"])
     if kind == "env-plain":
         return render_env_plain(proton_pass, spec["fields"])
+    if kind == "plain-secret":
+        return render_plain_secret(proton_pass, spec["reference"])
     if kind == "ssh-private-key":
         return render_ssh_private_key(
             proton_pass,
@@ -177,7 +184,7 @@ def parse_args(argv: list[str], targets: dict[str, dict]) -> argparse.Namespace:
     )
     parser.add_argument(
         "--only",
-        choices=("hermes", "tunnel"),
+        choices=("hermes", "tunnel", "ghcr"),
         help="Publish only one secret group.",
     )
     return parser.parse_args(argv)

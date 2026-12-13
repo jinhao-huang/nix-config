@@ -38,7 +38,7 @@ aliases in [hosts/ssh.nix](../hosts/ssh.nix).
 | `flawsDir` | Both (optional) | Exports `$FLAWS_DIR`, registers Zsh `~flaws`, configures per-repo Git hooks/rebase, and keeps `0700` on Linux. |
 | `goToolchainDir` | Both (optional) | Exports `$GO_TOOLCHAIN_DIR` for multi-toolchain Go PoC runners. |
 | `deepseekHarness` | Linux (optional) | Passed to `modules.deepseek-harness` (`enable`, `service.*`). |
-| `dockerGhcr` | Linux (optional) | Passed to `modules.docker-ghcr` (`enable`, `githubUser`). |
+| `dockerGhcr` | Linux (optional) | Passed to `modules.docker-ghcr` (`enable`, `githubUser`, `tokenFile`, `protonPassRef`); `host-secrets --only ghcr` publishes `tokenFile`. |
 | `langfuse` | Linux (optional) | Tailscale Serve ingress ports (`enable`, `httpsPort`, `backendPort`) for a loopback Langfuse Compose stack. |
 | `singBox` | Linux (optional) | Passed to `modules.sing-box` (`enable`, `listenPort`, `subscription.requestFile`, `nodesFile`, `routing.*`). |
 | `hermesCredentialFile` | Linux (optional) | Destination path written by `host-secrets` and prepended to `hermes.environmentFiles`. |

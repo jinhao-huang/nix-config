@@ -40,6 +40,7 @@ class HostSecretsTests(unittest.TestCase):
             "pass://Dev/Tunnel/Relay Host": "192.0.2.55\n",
             "pass://Dev/Tunnel/Relay Port": "22\n",
             "pass://Dev/Tunnel/Private Key": self.private_key_pem,
+            "pass://Dev/GitHub GHCR Read Packages/token": "ghp_example_read_packages_only\n",
         }
         self.store_file = self.root / "pass-store.json"
         self.store_file.write_text(json.dumps(self.store))
@@ -73,6 +74,7 @@ class HostSecretsTests(unittest.TestCase):
         hermes_path = self.root / "remote/hermes/hermes.env"
         relay_env_path = self.root / "remote/tunnel/relay.env"
         priv_key_path = self.root / "remote/tunnel/id_ed25519"
+        ghcr_token_path = self.root / "remote/ghcr/token"
         target = {
             "username": "huangjh",
             "defaultSshHost": "iscas-r750xa",
@@ -99,6 +101,12 @@ class HostSecretsTests(unittest.TestCase):
                     "reference": "pass://Dev/Tunnel/Private Key",
                     "expectedPublicKey": self.public_key_line,
                 },
+                {
+                    "kind": "plain-secret",
+                    "group": "ghcr",
+                    "path": str(ghcr_token_path),
+                    "reference": "pass://Dev/GitHub GHCR Read Packages/token",
+                },
             ],
         }
 
@@ -117,9 +125,43 @@ class HostSecretsTests(unittest.TestCase):
             "TUNNEL_RELAY_HOST=192.0.2.55\nTUNNEL_RELAY_PORT=22\n",
         )
         self.assertEqual(priv_key_path.read_text(), self.private_key_pem)
-        for path in (hermes_path, relay_env_path, priv_key_path):
+        self.assertEqual(ghcr_token_path.read_text(), "ghp_example_read_packages_only\n")
+        for path in (hermes_path, relay_env_path, priv_key_path, ghcr_token_path):
             self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
             self.assertEqual(stat.S_IMODE(path.parent.stat().st_mode), 0o700)
+
+    def test_only_ghcr_publishes_ghcr_secret_only(self):
+        hermes_path = self.root / "remote/only/hermes.env"
+        ghcr_token_path = self.root / "remote/only/token"
+        target = {
+            "username": "huangjh",
+            "defaultSshHost": "iscas-r750xa",
+            "secrets": [
+                {
+                    "kind": "env-quoted",
+                    "group": "hermes",
+                    "path": str(hermes_path),
+                    "fields": {"DEEPSEEK_API_KEY": "pass://Dev/DeepSeek/API Key"},
+                },
+                {
+                    "kind": "plain-secret",
+                    "group": "ghcr",
+                    "path": str(ghcr_token_path),
+                    "reference": "pass://Dev/GitHub GHCR Read Packages/token",
+                },
+            ],
+        }
+
+        publish.publish_host(
+            proton_pass=str(self.fake_pass),
+            ssh=str(self.fake_ssh),
+            ssh_keygen="ssh-keygen",
+            target=target,
+            only_group="ghcr",
+        )
+        self.assertFalse(hermes_path.exists())
+        self.assertEqual(ghcr_token_path.read_text(), "ghp_example_read_packages_only\n")
+        self.assertEqual(stat.S_IMODE(ghcr_token_path.stat().st_mode), 0o600)
 
     def test_rejects_mismatched_private_key(self):
         with self.assertRaises(ValueError):
