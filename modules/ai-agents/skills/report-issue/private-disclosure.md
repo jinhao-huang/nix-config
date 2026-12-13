@@ -1,39 +1,37 @@
 # Private and Security Disclosure Channel
 
-Use this guide for unpatched security vulnerabilities or any report routed through a private channel (GitHub Private Vulnerability Reporting, security email/PGP, or a vendor security portal).
+## Confidentiality and safe deduplication
 
-## 1. Confidentiality boundary
+- Keep all exploit details, PoCs, and sensitive logs inside the private reporting channel—never post them to public issues, discussions, gists, pastes, or external hosts.
+- Check whether a flaw is already public or fixed on default-branch `HEAD` using only generic component/symbol names or public CVE IDs—never paste exploit payloads or private PoCs into public searches. On GitHub, `gh api repos/<owner>/<repo>/security-advisories` is publicly readable and lists published GHSAs without sending search terms.
 
-- Never create a public issue, public discussion, public gist, paste, or external file-host link containing exploit details or unpatched vulnerability mechanics.
-- Do not search public issues with sensitive exploit details or private PoC payloads. Confirm whether the issue is already public before using public channels.
+## Channel discovery and threat-model check
 
-## 2. Discover the reporting channel
+Check in order and always prefer the project's documented security channel over generic defaults:
 
-Check in order and prefer the project's documented security channel:
-
-1. **`SECURITY.md`**: check repo root, `.github/SECURITY.md`, `docs/SECURITY.md`, and org-level `<owner>/.github` (via `gh api repos/<owner>/<repo>/contents/...` for external repos). Note the preferred reporting address, portal, PGP key/fingerprint, supported versions, out-of-scope exclusions, embargo terms, required fields, and any AI-use or disclosure rules.
-2. **GitHub Private Vulnerability Reporting (PVR)**: check whether PVR is enabled on a GitHub repository:
+1. **Repository security and AI policies**: locate `SECURITY.md` and the policy files listed in [SKILL.md](SKILL.md) in GitHub's precedence order (`.github/`, repo root, `docs/`, falling back to `<owner>/.github`), and follow external policy or threat-model URLs referenced in `SECURITY.md`. Extract the preferred address or portal, PGP key/fingerprint, supported versions, threat-model exclusions, one-issue-per-report or batch-coordination rules, email subject keywords, attachment bans, and reporter-credit instructions.
+   - **Downgrade check**: if the project's threat model or exclusions clearly classify the issue as non-security (for example, an out-of-scope parser crash or recoverable panic crossing no trust boundary), confirm with the user and switch to [github-issue.md](github-issue.md) or the appropriate public venue.
+2. **GitHub Private Vulnerability Reporting (PVR)** (on GitHub, when `SECURITY.md` directs to PVR or specifies no other channel): check whether PVR is enabled (publicly readable without admin rights):
    ```bash
    gh api repos/<owner>/<repo>/private-vulnerability-reporting
    ```
-   When `{"enabled": true}`, the web form is `https://github.com/<owner>/<repo>/security/advisories/new`. Also check for a custom `.github/VULNERABILITY_REPORT.yml` (and `<owner>/.github` fallback) so required form fields are covered.
-3. **External security metadata**: if no repository policy exists, check the project website's `/.well-known/security.txt`, documentation, or official security portal (such as HackerOne or Bugcrowd).
-4. **No private channel found**: stop and ask the user how to proceed—for example, contacting a maintainer privately to request a security channel before sharing vulnerability details.
+   When `{"enabled": true}`, use `https://github.com/<owner>/<repo>/security/advisories/new` and check `.github/VULNERABILITY_REPORT.yml` / `.yaml` (plus `<owner>/.github` fallback) for custom fields.
+3. **External metadata and maintainer precedent**: if no repository policy or PVR exists, check `README.md`, `/.well-known/security.txt`, official security portals (such as HackerOne or Bugcrowd), and—using generic, non-sensitive terms such as `"SECURITY.md"` or `"report a vulnerability"`—public issue history for maintainer-designated private contacts (such as Slack/Matrix DM).
+4. **No private channel found**: stop and ask the user how to proceed—for example, sending a brief, detail-free outreach message to a maintainer requesting a private channel before sharing vulnerability details.
 
-## 3. Concise security report structure
+## Security report fields
 
-Keep the report brief, verifiable, and free of speculation or severity inflation:
+- **Subject / Summary**: affected component, version or commit, and vulnerability class in plain language (e.g., `Path traversal in archive extraction writes outside target directory`), honoring any subject prefix required by `SECURITY.md`.
+- **Affected scope**: exact tested version/commit and required configuration or preconditions.
+- **Minimal benign PoC**: smallest verified input or command demonstrating the flaw, plus observed vs. expected behavior (and a negative control when helpful to bound impact).
+- **Concrete impact**: what an attacker meeting the stated preconditions can read, modify, bypass, or disrupt; include severity, CVSS, or CWE only when requested by the form and supported by evidence.
+- **Suggested mitigation** (optional): 1–2 sentences of verified remediation direction only when helpful and allowed by project policy (omit unrequested patches).
+- **Attribution** (when requested): confirm the user's preferred credit name/affiliation (or leave an explicit placeholder)—never pull names from local `git config` or OS environment automatically.
 
-- **Subject / Summary**: affected component, version or commit, and vulnerability class in plain language (for example, `Path traversal in archive extraction writes outside target directory`).
-- **Affected scope**: exact version(s), commit or package, and required configuration or preconditions.
-- **Minimal reproduction / PoC**: smallest verified input, command, or request demonstrating the flaw, plus observed vs. expected behavior. Mark code-read-only findings plainly as not executed at runtime.
-- **Concrete impact**: what an attacker meeting the stated preconditions can read, modify, bypass, or disrupt. Avoid speculative blast-radius claims; include severity, CVSS, or CWE only when the target form asks for them and the evidence supports them.
-- **Suggested mitigation** (optional): 1–2 sentences only when verified and directly helpful; omit speculative patches.
+## Channel delivery
 
-## 4. Channel delivery
+Deliver scrubbed drafts only; never send externally without explicit user approval (per [SKILL.md](SKILL.md)).
 
-Deliver the scrubbed draft and exact destination; run programmatic submission only after explicit user approval:
-
-- **GitHub Private Vulnerability Reporting**: map the draft to the default advisory fields (or `VULNERABILITY_REPORT.yml`) and provide `https://github.com/<owner>/<repo>/security/advisories/new` for browser submission. Only submit via `gh api -X POST repos/<owner>/<repo>/security-advisories/reports` when the user explicitly requests CLI submission and approves the exact JSON payload (default `gh` tokens may lack `repository_advisories:write`).
-- **Security email**: format as clean plain text with explicit `To:`, `Subject:`, and short body (avoid complex Markdown tables or HTML tags that degrade in plain-text mail clients). When `SECURITY.md` publishes a PGP key or fingerprint, highlight it so the user can encrypt before sending. Never send email autonomously without explicit user action or approval.
-- **Web portal or third-party platform**: organize the draft to match the portal's required fields for direct copy-paste.
+- **GitHub PVR**: map the draft to default advisory fields (or `VULNERABILITY_REPORT.yml`/`.yaml`) and provide `https://github.com/<owner>/<repo>/security/advisories/new` as the default for external repositories. Call `gh api -X POST repos/<owner>/<repo>/security-advisories/reports` only when the user explicitly requests CLI submission and approves the exact JSON payload (by schema only `summary` and `description` are required, though repositories may require `cwe_ids` or custom `VULNERABILITY_REPORT` sections; `severity` and `cvss_vector_string` are mutually exclusive; Fine-Grained PATs cannot grant `repository_advisories:write` on third-party public repositories).
+- **Security email**: format as clean plain text with explicit `To:`, `Subject:`, and inline reproducer—omit attachments unless `SECURITY.md` requests them, avoid Markdown formatting (`#` headings, bold, tables) or raw HTML, and excerpt long logs inline. Highlight any published PGP key/fingerprint so the user can encrypt before sending. When sending multiple split reports to the same team, add a one-line cross-reference noting the companion email.
+- **Direct message / chat channels** (Slack, Matrix, Discord, etc.): deliver two separate blocks—(1) a short, detail-free handshake message to send first confirming the maintainer's preferred handoff channel/format, and (2) the scrubbed full report held until confirmed, without `Subject:` headers, `#` headings, `**bold**`, or `<details>`, and with unwrapped paragraphs.
