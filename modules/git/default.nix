@@ -1,4 +1,9 @@
-{ config, ... }:
+{
+  config,
+  host,
+  lib,
+  ...
+}:
 let
   userName = "Jinhao Huang";
   userEmail = "me@jinhaohuang.com";
@@ -31,6 +36,21 @@ in
       fetch.prune = true;
       pull.ff = "only";
       gpg.ssh.allowedSignersFile = "${config.xdg.configHome}/${allowedSigners}";
+    };
+
+    includes = lib.optional (host ? flawsDir) {
+      condition = "gitdir:${host.flawsDir}/";
+      contents = {
+        pull = {
+          ff = true;
+          rebase = true;
+        };
+        rebase.autoStash = true;
+        core = {
+          hooksPath = ".githooks";
+          sharedRepository = "0600";
+        };
+      };
     };
   };
 

@@ -192,6 +192,15 @@ in
       ''
   );
 
+  home.activation.ensureFlawsDirPerms = lib.mkIf (host ? flawsDir) (
+    # Git does not preserve 0700 directory permissions on shared Linux hosts.
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      if [ -d ${lib.escapeShellArg host.flawsDir} ] && [ ! -L ${lib.escapeShellArg host.flawsDir} ]; then
+        run ${lib.getExe' pkgs.coreutils "chmod"} 700 ${lib.escapeShellArg host.flawsDir}
+      fi
+    ''
+  );
+
   xdg.enable = true;
   targets.genericLinux = {
     enable = true;

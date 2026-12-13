@@ -4,6 +4,7 @@ let
     system = "aarch64-darwin";
     username = "jinhaohuang";
     homeDirectory = "/Users/jinhaohuang";
+    flawsDir = "/Users/jinhaohuang/Codes/personal/flaws";
     authorizedKeyFiles = [ sshKeys.personal ];
     hermes = {
       enable = false;

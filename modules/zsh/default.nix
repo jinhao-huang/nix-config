@@ -34,6 +34,10 @@
         # Start each new command line in insert mode (default keeps last mode).
         ZVM_LINE_INIT_MODE=$ZVM_MODE_INSERT
       }
+
+      if [[ -n "''${FLAWS_DIR:-}" ]]; then
+        hash -d flaws="$FLAWS_DIR"
+      fi
     '';
   };
 }

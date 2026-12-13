@@ -35,6 +35,8 @@ aliases in [hosts/ssh.nix](../hosts/ssh.nix).
 | `hermes` | Both | Attribute set passed to `services.hermes-agent`. |
 | `homebrew.casks` | Darwin | Host-specific Homebrew casks appended to the shared list; use `[]` for none. |
 | `musicLibrary` | Darwin (optional) | Metaweave `checkout` path and `nasHost` SSH alias for the `music-library` Hermes profile. |
+| `flawsDir` | Both (optional) | Exports `$FLAWS_DIR`, registers Zsh `~flaws`, configures per-repo Git hooks/rebase, and keeps `0700` on Linux. |
+| `goToolchainDir` | Both (optional) | Exports `$GO_TOOLCHAIN_DIR` for multi-toolchain Go PoC runners. |
 | `deepseekHarness` | Linux (optional) | Passed to `modules.deepseek-harness` (`enable`, `service.*`). |
 | `dockerGhcr` | Linux (optional) | Passed to `modules.docker-ghcr` (`enable`, `githubUser`). |
 | `langfuse` | Linux (optional) | Tailscale Serve ingress ports (`enable`, `httpsPort`, `backendPort`) for a loopback Langfuse Compose stack. |

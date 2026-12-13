@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  host,
+  lib,
+  pkgs,
+  ...
+}:
 let
   inherit (pkgs) pnpm;
 in
@@ -14,6 +19,13 @@ in
   ];
 
   home.sessionPath = [ "$HOME/.local/bin" ];
+  home.sessionVariables =
+    lib.optionalAttrs (host ? flawsDir) {
+      FLAWS_DIR = host.flawsDir;
+    }
+    // lib.optionalAttrs (host ? goToolchainDir) {
+      GO_TOOLCHAIN_DIR = host.goToolchainDir;
+    };
   home.packages = [
     pkgs.curl
     pkgs.file

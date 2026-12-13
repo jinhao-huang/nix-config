@@ -11,6 +11,8 @@ in
     system = "x86_64-linux";
     username = "huangjh";
     homeDirectory = "/home/huangjh";
+    flawsDir = "${homeDirectory}/projects/flaws";
+    goToolchainDir = "${homeDirectory}/projects/codescout/cache/go-toolchain";
     tailnetHost = mkTailnetHost "iscas-r750xa";
     authorizedKeyFiles = [ sshKeys.cas ];
     dockerGhcr = {
