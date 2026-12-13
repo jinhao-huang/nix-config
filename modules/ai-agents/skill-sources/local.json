@@ -1,6 +1,6 @@
 {
   "kind": "local",
-  "reviewed_on": "2026-12-04",
+  "reviewed_on": "2026-12-13",
   "skills": {
     "academic-writing-zh": {
       "local_path": "skills/academic-writing-zh",
@@ -21,6 +21,10 @@
     "refactor": {
       "local_path": "skills/refactor",
       "notes": "Maintained in nix-config. Introduced in 59ef83bbaac3ea75c13acdc6c2db6cf7456c5038 and rewritten in a5c55ad; repository history records no external upstream."
+    },
+    "report-issue": {
+      "local_path": "skills/report-issue",
+      "notes": "Maintained in nix-config. Concise, evidence-based bug, feature, and security reporting across GitHub issues, GitHub private vulnerability reporting, email, and other external or local channels."
     }
   }
 }
