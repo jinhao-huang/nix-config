@@ -61,7 +61,7 @@ Run and pass all checks before marking `DONE`:
 - Treat `plan.md` as read-only; record progress, material deviations, and evidence in sibling `report.md`.
 ```
 
-Prefer **vertical slices** (tracer bullets that cut cleanly through the affected layers and verify independently) over horizontal layer-by-layer task lists. Make `Codebase Context & Touchpoints` and `Suggested Vertical Slices` concrete enough that a lighter model can follow them straight through without wandering, while keeping internal design open to better engineering choices.
+Prefer **vertical slices** (tracer bullets that cut cleanly through the affected layers, verify independently, and stand as self-contained commits when commits are authorized) over horizontal layer-by-layer task lists. Make `Codebase Context & Touchpoints` and `Suggested Vertical Slices` concrete enough that a lighter model can follow them straight through without wandering, while keeping internal design open to better engineering choices.
 
 ### Parallel tracks (optional, for large plans)
 
@@ -112,6 +112,6 @@ Confirm `plan.md` and `report.md` exist under `.exec-plans/<YYYYMMDD>-<slug>/` a
 
 1. A brief summary of deliverables, durable decisions, and clickable paths to `plan.md` and `report.md`.
 2. Any prerequisite `Foundation` stage or base-branch contract stub that must land before parallel worktrees branch off, plus a one-line complexity hint per track when parallel tracks have noticeably uneven complexity.
-3. A short invitation to review the plan and confirm dispatch (following [dispatch.md](dispatch.md)): note that the user can reply in one message naming the target backend (current harness or external worker CLI) and model/profile (or "default") to launch immediately.
+3. A short invitation to review the plan and confirm dispatch (following [dispatch.md](dispatch.md)): note that the user can reply in one message naming the target backend (current harness or external worker CLI) and model/profile (or "default") to launch immediately. When heavy non-relocatable build caches or explicit preference favor in-place execution over a worktree, also confirm per-slice commit cadence (optionally on a dedicated local task branch) in that same prompt.
 
 This branch is complete when `plan.md` is self-contained, `report.md` is initialized, and the plan summary and dispatch handoff are delivered.

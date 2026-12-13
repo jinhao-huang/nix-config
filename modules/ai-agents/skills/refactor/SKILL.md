@@ -40,7 +40,7 @@ This step is complete when the proposed diff reduces complexity rather than relo
 - Follow the repository's compatibility and deprecation policy; do not invent fallback paths.
 - Preserve behavioral tests. Update tests only when test structure is itself in scope or the user approved an interface change.
 - Remove imports, helpers, configuration, and comments made obsolete by the refactor.
-- Do not create commits unless the user asks.
+- Create commits only when authorized by the user, the active plan, or an isolated task worktree.
 
 Pause only when alternatives would materially change public behavior, ownership, or interface shape, or when the invariants cannot be established safely.
 

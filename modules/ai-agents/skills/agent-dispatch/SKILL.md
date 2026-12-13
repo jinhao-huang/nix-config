@@ -27,7 +27,7 @@ Discover native capabilities from the coordinator's active tool schemas and exte
 
 1. **Compose a self-contained prompt** (the delegated agent has no access to this chat history):
    - **Read-only tasks**: include the pinned scope (exact files, design/plan text, or Git base ref / diff scope and relevant untracked files), the concrete question or review focus, and the requested output shape (concise actionable findings with file/line evidence, severity, and explicit uncertainty).
-   - **Write tasks**: include the execution contract, target working directory or branch, required verification commands, and structured handoff fields (changed files, commit SHA if worktree-isolated, material decisions/surprises, and exact verification commands and observed results).
+   - **Write tasks**: include the execution contract, target working directory or branch, required verification commands, and structured handoff fields (changed files, branch and commit SHA(s) if worktree-isolated, material decisions/surprises, and exact verification commands and observed results).
 2. **Launch asynchronously and wait reactively**—never busy-poll or `sleep` in a loop:
    - **External CLI Backend**: invoke the headless CLI directly in the background with simple, prefix-matchable arguments; pass long prompts via stdin or a temp file to avoid shell-quoting issues; redirect full stdout/stderr to a temp log file and isolate the final reply (output-file flag or parsed event) plus any returned `session_id`; set a generous stall-check timeout notification when supported.
    - **In-Harness Native Backend**: spawn asynchronously with the confirmed isolation mode and model, retaining the worker handle for follow-up turns and cleanup.

@@ -8,7 +8,7 @@ For the target `.exec-plans/<YYYYMMDD>-<slug>/` directory:
 
 1. Read `plan.md` (`Purpose & Big Picture`, `Non-Goals`, `Durable Decisions`, `Suggested Vertical Slices` / per-track `Primary Ownership`, `Verification`).
 2. Read `report.md` when present (for single-track or `Integration` passes), and any worker handoff summary provided in the conversation.
-3. Inspect actual repository state: `git status --short`, tracked diff (`git diff HEAD`, `git diff <base>..HEAD`, or the target track commit), and relevant untracked files (`git ls-files --others --exclude-standard`).
+3. Inspect actual repository state: `git status --short`, tracked diff (`git diff HEAD`, `git diff <base>..HEAD`, or the target track commit range `<base>..exec/<task-id>/<role>`), and relevant untracked files (`git ls-files --others --exclude-standard`).
 
 Keep implementation source files read-only during review unless the user explicitly asks you to fix them.
 
