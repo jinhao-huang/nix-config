@@ -1,9 +1,9 @@
 {
   "kind": "upstream",
   "repository": "https://github.com/anthropics/skills",
-  "revision": "8a1541c4a3ffa5a20a5a91de0dcf3f0bab1d1ef4",
-  "reviewed_on": "2026-10-02",
-  "license": "skills/frontend-design/LICENSE.txt",
+  "revision": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+  "reviewed_on": "2026-12-14",
+  "license": "skill-sources/anthropics-skills.LICENSE",
   "skills": {
     "frontend-design": {
       "upstream_path": "skills/frontend-design",
@@ -12,6 +12,16 @@
         "Narrow automatic discovery to visual interface design; route routine reports to visual-explainer.",
         "Use the actual brief, settled preferences, and existing design systems instead of assuming a new visual identity or requiring repeated confirmation.",
         "Scale planning and verification to the requested change, present design choices as operable previews in one selectable HTML comparison page, and stop after the brief and quality criteria are satisfied."
+      ]
+    },
+    "pptx": {
+      "upstream_path": "skills/pptx",
+      "local_path": "skills/pptx",
+      "adaptations": [
+        "Run helper scripts via uv with PEP 723 inline metadata and install Node generators per task directory with pnpm (passing NODE_PATH for apply_theme.js) instead of assuming global pip/npm packages.",
+        "Restrict SAL_USE_VCLPLUGIN=svp in scripts/office/soffice.py to Linux so macOS Homebrew LibreOffice uses its native backend.",
+        "Add scripts/fix_cjk_fonts.py and Chinese/bilingual font guidance to patch theme Hans bindings and <a:ea> fonts in XSD order across slides, layouts, and charts.",
+        "Add Master-Anchored Hybrid Mode for minimal university/lab templates and link local academic-writing-zh, drawio-skill, typst, humanizer-zh, and visual-explainer workflows."
       ]
     }
   }
