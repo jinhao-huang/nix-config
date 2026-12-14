@@ -1,6 +1,6 @@
 {
   "kind": "local",
-  "reviewed_on": "2026-12-13",
+  "reviewed_on": "2026-12-14",
   "skills": {
     "academic-writing-zh": {
       "local_path": "skills/academic-writing-zh",
@@ -24,7 +24,7 @@
     },
     "report-issue": {
       "local_path": "skills/report-issue",
-      "notes": "Maintained in nix-config. Concise, evidence-based bug, feature, and security reporting across GitHub issues, GitHub private vulnerability reporting, email, and other external or local channels."
+      "notes": "Maintained in nix-config. Concise, evidence-based bug, feature, and security reporting across GitHub issues, GitHub private vulnerability reporting, email, and other trackers."
     }
   }
 }
