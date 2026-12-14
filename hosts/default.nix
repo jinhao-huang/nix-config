@@ -3,7 +3,7 @@
   local ? { },
 }:
 let
-  tailnetDomain = "bison-agama.ts.net";
+  tailnetDomain = "tail9d7ef2.ts.net";
   mkTailnetHost = name: "${name}.${tailnetDomain}";
   sshKeys = import ./public-keys;
   hostKeys = import ./host-keys;
