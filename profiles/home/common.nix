@@ -1,4 +1,5 @@
 {
+  config,
   host,
   lib,
   pkgs,
@@ -64,7 +65,13 @@ in
       # Git remotes use SSH; credentials are managed separately.
       gitCredentialHelper.enable = false;
     };
-    go.enable = true;
+    go = {
+      enable = true;
+      env = {
+        GOPATH = "${config.xdg.dataHome}/go";
+        GOBIN = "${config.home.homeDirectory}/.local/bin";
+      };
+    };
     home-manager.enable = true;
     mise.enable = true;
     pi-coding-agent.settings.npmCommand = [ (lib.getExe pnpm) ];
