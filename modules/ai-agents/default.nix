@@ -20,6 +20,10 @@ let
     [ (builtins.readFile ./global-guidelines.md) ]
     ++ lib.optional (cfg.environment != "") cfg.environment
   );
+  antigravityContext = lib.concatStringsSep "\n\n" [
+    context
+    (builtins.readFile ./antigravity-guidelines.md)
+  ];
   codexContext = lib.concatStringsSep "\n\n" [
     context
     (builtins.readFile ./codex-guidelines.md)
@@ -69,7 +73,7 @@ in
         enable = true;
         # Antigravity Desktop is installed via Homebrew; manage only its context.
         package = null;
-        context.GEMINI = context;
+        context.GEMINI = antigravityContext;
       };
       codex = {
         enable = true;

@@ -1,8 +1,11 @@
 # AI agent skills
 
 Shared always-loaded instructions live in [global-guidelines.md](global-guidelines.md).
-Codex-only instructions live in [codex-guidelines.md](codex-guidelines.md) and
-are appended only to `programs.codex.context`. HERO Anti-OverDefense rules are
+Antigravity-only instructions live in
+[antigravity-guidelines.md](antigravity-guidelines.md) and are appended only to
+`programs.antigravity-cli.context.GEMINI`. Codex-only instructions live in
+[codex-guidelines.md](codex-guidelines.md) and are appended only to
+`programs.codex.context`. HERO Anti-OverDefense rules are
 distilled into Scope Limits and Task Completion & Output Hygiene in
 [global-guidelines.md](global-guidelines.md), with GPT/Codex calibration
 examples in [codex-guidelines.md](codex-guidelines.md) and academic result
