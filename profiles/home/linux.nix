@@ -77,7 +77,15 @@ in
     FONTCONFIG_FILE = "\${FONTCONFIG_FILE:-${fontconfigRoot}}";
     XDG_RUNTIME_DIR = "\${XDG_RUNTIME_DIR:-/run/user/$(${lib.getExe' pkgs.coreutils "id"} -u)}";
   };
-  systemd.user.sessionVariables.FONTCONFIG_FILE = "\${FONTCONFIG_FILE:-${fontconfigRoot}}";
+  systemd.user.sessionVariables = {
+    FONTCONFIG_FILE = "\${FONTCONFIG_FILE:-${fontconfigRoot}}";
+  }
+  // lib.optionalAttrs (host ? flawsDir) {
+    FLAWS_DIR = host.flawsDir;
+  }
+  // lib.optionalAttrs (host ? goToolchainDir) {
+    GO_TOOLCHAIN_DIR = host.goToolchainDir;
+  };
 
   fonts.fontconfig = {
     enable = true;

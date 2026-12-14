@@ -80,6 +80,15 @@ in
     zoxide.enable = true;
   };
 
-  modules.ai-agents.enable = true;
+  modules.ai-agents = {
+    enable = true;
+    environment = lib.mkIf (host ? flawsDir) (
+      lib.mkAfter ''
+        ## Upstream Findings Archive
+
+        - Verified upstream security vulnerabilities and substantive third-party bug reports (not self-owned repositories, feature requests, docs, or unverified hunches) belong in `${host.flawsDir}` (`$FLAWS_DIR`). Read `${host.flawsDir}/AGENTS.md` before recording findings, storing PoCs, preparing submissions, or updating disclosure status; never leave embargoed PoCs in a project workspace or auto-commit archive edits.
+      ''
+    );
+  };
   modules.pi.enable = true;
 }
