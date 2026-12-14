@@ -1,36 +1,23 @@
 # Review Branch
 
-Verify execution progress or completed work against objective repository state, never relying on `report.md` or handoff summaries alone.
+Verify execution progress or completed work against objective Git state, never relying on `report.md` or worker replies alone. Keep this pass strictly **read-only**: do not edit code, write `review.md` or temp diff files, or spawn nested subagents.
 
 ## 1. Gather three-way ground truth
 
-For the target `.exec-plans/<YYYYMMDD>-<slug>/` directory:
-
-1. Read `plan.md` (`Purpose & Big Picture`, `Non-Goals`, `Durable Decisions`, `Suggested Vertical Slices` / per-track `Primary Ownership`, `Verification`).
-2. Read `report.md` when present (for single-track or `Integration` passes), and any worker handoff summary provided in the conversation.
-3. Inspect actual repository state: `git status --short`, tracked diff (`git diff HEAD`, `git diff <base>..HEAD`, or the target track commit range `<base>..exec/<task-id>/<role>`), and relevant untracked files (`git ls-files --others --exclude-standard`).
-
-Keep implementation source files read-only during review unless the user explicitly asks you to fix them.
+1. Read `.exec-plans/<task-id>/plan.md` (or the inline contract) and sibling `report.md` or worker handoff summary when present.
+2. Inspect actual Git state directly via read-only commands (`git status --short`, `git log`, `git diff`, `git ls-files --others --exclude-standard`)—including inside read-only subagents such as Antigravity `research`.
+3. **Unmerged branch guard**: when reviewing an unmerged branch (`exec/<task-id>/<role>`) from the main checkout, inspect branch file contents via `git diff <base>..<branch>` and `git show <branch>:<path>` rather than reading working-tree files from another branch.
 
 ## 2. Assess by mode
 
-### Progress check (`IN_PROGRESS` or mid-flight inquiry)
+- **Progress check** (`IN_PROGRESS` or mid-flight inquiry): cross-check claimed progress against `git diff --stat` and untracked files, flag drift from `Durable Decisions` / `Non-Goals` or decisions needing user input, and state whether execution can continue.
+- **Completion or blocker review** (`DONE`, `BLOCKED`, or track acceptance): evaluate both axes independently:
+  - **Spec & Verification**: every touched file serves `Purpose & Big Picture` and respects `Non-Goals` (minimal caller/export edits outside the default path or `Primary Ownership` are acceptable); `Durable Decisions` held and deviations are justified; every required check (`Verify` or full `Verification (Definition of Done)`) has fresh passing evidence and tests were not weakened. Report missing, stale, or doubtful checks as findings for the coordinator or worker to run in the isolated workspace rather than running builds in a read-only checkout.
+  - **Standards & Correctness**: check changed code for defects, repository `AGENTS.md`/`CLAUDE.md` violations, and concrete maintainability issues (do not flag unrelated pre-existing code as regressions; verify every claim against actual code and mark uncertainty explicitly).
 
-- Cross-check claimed progress against `git diff --stat` and untracked files.
-- Surface any drift from `Durable Decisions` or `Non-Goals`, unexpected surprises, or decisions that need user input.
-- Report current progress concisely and state whether execution can continue as planned.
-
-### Completion or blocker review (`DONE`, `BLOCKED`, or acceptance check)
-
-- Load and follow the [code-review skill](../code-review/SKILL.md) using `plan.md` as the primary spec, evaluating both **Standards** and **Spec** axes.
-- Verify specifically:
-  - **Intent & Non-Goals**: every touched file is justified by `Purpose & Big Picture`, and `Non-Goals` were respected. Treat minimal, well-reasoned edits outside the default path or `Primary Ownership` (such as caller fixes, exports, or small compatibility tweaks) as acceptable rather than scope violations.
-  - **Durable Decisions & Deviations**: hard invariants in `Durable Decisions` held, and every documented or observed deviation from the default path is justified and consistent with the architecture.
-  - **Verification Integrity**: every applicable check (scoped track-local `Verify` for per-track review, or full `Verification (Definition of Done)` after single-track/integration) actually ran with fresh passing output; tests were not weakened to hide failures, and any updated test assertions correspond to intentional behavior changes. Re-run key checks (or perform UI/browser verification when applicable) if evidence is missing, stale, or doubtful.
+For a deep standalone final review of a large branch or PR from a top-level session, optionally invoke [code-review](../code-review/SKILL.md) with `plan.md` as the spec.
 
 ## 3. Deliver verdict
 
-- **Accepted**: report the verified status, summarize any accepted deviations from `Decision Log` or worker handoffs, note any validation limits, and confirm `report.md` is ready for (or marked) `Status: DONE` (noting that `.exec-plans/<YYYYMMDD>-<slug>/` can be deleted once changes are landed).
-- **Needs revision**: write `.exec-plans/<YYYYMMDD>-<slug>/review.md` containing only confirmed findings (severity, file/line, violated requirement or standard, concrete fix, and required re-verification), and return the actionable findings list so the dispatcher (following [dispatch.md](dispatch.md)) or active session can run the revision pass.
-
-Completion requires a verdict grounded in actual Git state and verification evidence, with every unrun check or residual gap stated plainly.
+- **Accepted**: confirm verified status, summarize accepted deviations and any validation limits, and confirm track acceptance (parallel) or readiness for `Status: DONE` in main-repo `report.md` (single-track / `Integration`).
+- **Needs revision**: return only confirmed findings inline (severity, `file:line`, violated requirement or standard, concrete fix, and required re-verification) so the coordinator or active session can run the revision pass.

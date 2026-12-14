@@ -1,41 +1,51 @@
 ---
 name: agent-dispatch
-description: Delegate reviews, second opinions, investigations, or scoped code changes to external AI CLIs or worktree-isolated workers. Use when routing a design, plan, diff, or task to another agent CLI or model, or when loaded by an orchestration workflow such as `exec-plan` for backend selection, model confirmation, async execution, and session resume.
+description: Delegate reviews, second opinions, investigations, or worktree-isolated edits to external AI CLIs (e.g. Codex) or non-default models. Use for cross-CLI/cross-model tasks or when loaded by `exec-plan` for external-CLI dispatch and model confirmation.
 ---
 
 # Agent Dispatch
 
-Unified, harness-agnostic transport protocol for delegating work to another AI agent—either an external agent CLI or a worktree-isolated in-harness worker—without polluting the coordinator's context or hardcoding tool or model assumptions.
+Harness-agnostic protocol for delegating work to external AI CLIs or non-default/isolated workers without hardcoding model assumptions. Inspect active tool schemas or `<cli> --help` when an unlisted harness or CLI version differs from the notes below.
 
-Discover native capabilities from the coordinator's active tool schemas and external CLI flags from `<cli> --help`, using [runners.md](runners.md) only as a lookup cache.
+## 1. Mode, isolation, and confirmation
 
-## 1. Choose mode and backend
+- **Read-only** (review, critique, diagnosis, research): run directly in the target directory under a read-only sandbox—no Git worktree needed.
+- **Workspace-write** (code edits, implementation): isolate concurrent or delegated writes in a Git worktree; run in-place only for single-track work with no concurrent sessions and a clean or safely scoped tree. Route isolated or parallel writes to an external CLI whenever native subagents share the parent workspace.
+- **Confirmation gate**:
+  - **Fast path**: proceed immediately when no elevated permissions are needed and either (a) using the current harness's native subagents on the inherited/default model for routine read-only tasks or already-approved plans, or (b) the user already specified both target backend/CLI and model/profile (including "default").
+  - **Single-shot confirmation**: required before invoking an external CLI without an explicit model/profile, switching a native subagent to a non-default or heterogeneous model, or escalating beyond `workspace-write` (such as network installs or host/GUI tools). Inspect available model options or local config first to show the active default, then confirm in one concise prompt. Never hardcode model names or dispatch an external CLI or non-default model unconfirmed.
 
-1. **Execution mode**:
-   - **Read-only** (design or plan critique, code/diff review, second opinion, bug diagnosis, research): run directly against the target directory under a read-only sandbox—no Git worktree needed. For full code reviews, pair with the [code-review skill](../code-review/SKILL.md) (which defines the Standards and Spec review axes and diff pinning).
-   - **Workspace-write** (code edits, fixes, implementation): default to an isolated Git worktree so concurrent sessions never race on the main checkout. Run in-place only for an explicit single-track task with no concurrent sessions and a clean or safely scoped working tree. Escalate beyond workspace-write (such as network installs or host/GUI tools) only with user approval.
-2. **Backend transport** (map onto the six orchestration primitives in [runners.md](runners.md)):
-   - **External CLI Backend** (any headless agent CLI invoked via shell): use for cross-model or cross-harness delegation, when CLI-level model/profile/reasoning controls are needed, or when the current harness lacks native worktree isolation for an isolated write task.
-   - **In-Harness Native Backend** (executing within the current harness): inspect active tool schemas at runtime. For isolated write tasks, use a native agent-spawning tool **only** when it provides isolated worktree/branch workspaces; when native subagents share the parent workspace, route isolated or parallel write tasks to the External CLI Backend instead. Default to lightweight 1:1 subagents; use a heavier team/swarm mode only when the user explicitly requests it, is already in an active team/swarm session, or explicitly asks for a capability only that mode provides—never launch a heavy team/swarm mode unprompted.
+## 2. Dispatch, verify, and clean up
 
-## 2. Confirm backend, model, and permissions
+- Send a self-contained prompt: pinned scope/refs and concrete question (read-only), or execution contract, target branch/directory, required checks, and structured handoff fields (write). Launch asynchronously and wait reactively—never busy-poll.
+- **Cross-check before trusting**: verify reported paths, line numbers, and claims against actual repository files or Git state (`git diff`, `git status --short`, commit log) before adopting findings or landing changes.
+- Retain the captured `session_id` or live native worker handle so follow-up turns and revisions reuse context (fall back to a fresh pass with prior context if resume fails).
+- Remove temporary prompt, output, and log files (and coordinator worktrees) once synthesized or landed; on failure or escalation, keep workers, worktrees, logs, and `session_id` intact for inspection or interactive takeover.
 
-- **Fast path**: if the user already specified both target backend/CLI and model/profile (including explicitly saying to use the default) and no elevated permissions are needed, proceed immediately without asking again.
-- **Single-shot confirmation**: if the backend, model/profile, or elevated permissions remain unspecified, first inspect the target backend's available model options or local default config when readable so you can display the active default, then confirm in **one** concise prompt. When dispatching multiple tasks with noticeably uneven complexity, optionally note heavier vs routine items so the user can assign per-task models if desired. Never hardcode model names or dispatch with an unconfirmed model.
+## 3. External CLI worktree plumbing
 
-## 3. Dispatch asynchronously
+- Create isolated worktrees at `${XDG_STATE_HOME:-~/.local/state}/exec-plans/worktrees/<repo>/<task-id>/<role>` (use sibling `../<repo>.worktrees/<task-id>/<role>` only when cross-filesystem or sibling layout requires it) via `git worktree add -b <branch> <path> <base-commit>`.
+- Copy only needed git-ignored read-only inputs into the worktree: `.exec-plans/<task-id>/plan.md` (never `report.md`) and any repo-root `.worktreeinclude` files (such as `.env` or local fixtures).
+- Launch headless CLIs in the background with simple prefix-matchable arguments; pass long prompts via stdin (`-`) or a temp file, redirect stdout/stderr to a temp log file, isolate the final reply (`-o <reply_file>`) plus `session_id`, and set a stall-check timeout notification when supported.
+- Clean up after landing or preserving the branch with `git worktree remove <path>`, `git worktree prune`, and `rmdir` on empty task directories.
 
-1. **Compose a self-contained prompt** (the delegated agent has no access to this chat history):
-   - **Read-only tasks**: include the pinned scope (exact files, design/plan text, or Git base ref / diff scope and relevant untracked files), the concrete question or review focus, and the requested output shape (concise actionable findings with file/line evidence, severity, and explicit uncertainty).
-   - **Write tasks**: include the execution contract, target working directory or branch, required verification commands, and structured handoff fields (changed files, branch and commit SHA(s) if worktree-isolated, material decisions/surprises, and exact verification commands and observed results).
-2. **Launch asynchronously and wait reactively**—never busy-poll or `sleep` in a loop:
-   - **External CLI Backend**: invoke the headless CLI directly in the background with simple, prefix-matchable arguments; pass long prompts via stdin or a temp file to avoid shell-quoting issues; redirect full stdout/stderr to a temp log file and isolate the final reply (output-file flag or parsed event) plus any returned `session_id`; set a generous stall-check timeout notification when supported.
-   - **In-Harness Native Backend**: spawn asynchronously with the confirmed isolation mode and model, retaining the worker handle for follow-up turns and cleanup.
+## 4. Runner gotchas and CLI reference
 
-## 4. Verify, synthesize, and optionally resume
+### Antigravity
 
-1. **Cross-check before trusting**:
-   - **Read-only tasks**: verify reported file paths, line numbers, and claims against actual repository files or Git state before adopting or presenting them; filter out false positives and present confirmed findings cleanly.
-   - **Write tasks**: inspect actual Git state (`git diff`, `git status --short`, commit log) and verification output rather than relying on the reply alone.
-2. **Follow-up turns and revisions**: keep the captured `session_id` (or live native worker handle) so follow-up questions or revision rounds reuse context via CLI session resume or native messaging. If resume is unsupported or fails, run a fresh non-interactive pass with prior context.
-3. **Clean up**: remove temporary prompt, output, and log files created for external CLI runs once synthesized. On failure or escalation, preserve the affected worker, worktree, log, and `session_id` so the user can inspect or take over interactively.
+- **Read-only (`TypeName: "research"`)**: runs in a read-only sandbox with file and read-only shell tools (`git diff`, `git log`, `git status`) but no write tools—use it for parallel exploration and Git/code review (`Workspace: "inherit"`, `Model: "inherit"`).
+- **Isolated writes (`TypeName: "self"`)**: launch with `Workspace: "share"` (shares parent Git refs; if falling back to standalone `"branch"`, run `git fetch <worktree-path> +<branch>:<branch>` before diffing or landing, including after revisions or rebases) and `Model: "inherit"` by default (confirm explicitly for `pro` / `flash` / `flash_lite`). Inline contracts because git-ignored files like `.exec-plans/` are absent in `share` workspaces. Follow up via `send_message`, and **land or preserve refs before `manage_subagents(kill)`** (killing deletes the workspace).
+- Use lightweight `invoke_subagent` by default; reserve `swarm` for explicit user requests or active swarm sessions. Do not use the `ConversationService` HTTP API for dispatch.
+
+### Codex
+
+- `spawn_agent` shares the parent workspace: well-suited for read-only exploration, reviews, and sequential single-track in-place runs with no concurrent sessions; route isolated or parallel writes to `codex exec -C <worktree>`.
+- Read-only: `codex exec -C <dir> -s read-only --json -o <reply_file> -`
+- Workspace-write: `codex exec -C <dir> -s workspace-write --approve-for-me --json -o <reply_file> -`
+- Capture `thread_id` from the `thread.started` JSONL event (omit `--ephemeral`); resume via `codex exec resume --json -o <reply_file> <thread_id> -`, or hand off interactive takeover via `codex resume <thread_id>`.
+- Inspect `~/.codex/config.toml` (`model`, `model_reasoning_effort`, `[profiles.*]`) before confirming; override with `-m <model>`, `-p <profile>`, or `-c model_reasoning_effort=<level>`.
+- Run outside outer command sandboxes that block network or `~/.codex` (Codex keeps its own `-s` sandbox). Prefer coordinator `git worktree add` + `-C <dir>` over `codex exec --worktree` so paths/branches stay deterministic and `resume` works.
+
+### Other harnesses and CLIs
+
+- Claude Code supports `Agent` with `isolation: "worktree"` and agent-ID resume. For any other harness or CLI, inspect active tool schemas or `<cli> --help` directly.
