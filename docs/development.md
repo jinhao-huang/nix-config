@@ -111,4 +111,4 @@ passed automatically.
 | One Darwin host | `nix run .#deploy -- build laptop` (or `desktop`) |
 | Linux home profile | `nix flake check --all-systems --no-build`, plus `nix eval --raw .#homeConfigurations.<name>.activationPackage.drvPath` (and build on a Linux builder) |
 | Exported package | `nix build --no-link .#<package>` |
-| Runtime scripts, skills, or helpers | Build matching `.#checks.<system>.<check>` (`ai-agent-skills`, `deploy-runtime`, `docker-credential-ghcr`, `ensure-linger`, `hermes-runtime`, `host-secrets`, `sing-box-runtime`, `ssh-authorized-keys`, `ssh-reverse-tunnel`) |
+| Runtime scripts, skills, or helpers | Build matching `.#checks.<system>.<check>` (`ai-agent-skills`, `deploy-runtime`, `docker-credential-ghcr`, `ensure-linger`, `hermes-runtime`, `host-secrets`, `sing-box-runtime`, `spotlight-exclusions`, `ssh-authorized-keys`, `ssh-reverse-tunnel`) |

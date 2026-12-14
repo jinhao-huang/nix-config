@@ -17,6 +17,7 @@ in
     ../../modules/proton-pass
     ../../modules/deepseek-harness
     ../../modules/zed
+    ../../modules/spotlight
     ../../modules/telegram-mcp
   ];
 
@@ -58,6 +59,16 @@ in
   modules.ssh.agentSocket = config.modules.proton-pass.sshAgentSocket;
   modules.pi.webSearch.allowRanges = surgeFakeIpRanges;
   modules.deepseek-harness.enable = true;
+  modules.spotlight = {
+    enable = true;
+    exclusions = [
+      "${config.home.homeDirectory}/Codes"
+      "${config.home.homeDirectory}/Library/pnpm"
+      "${config.home.homeDirectory}/Library/Application Support/Antigravity"
+      "${config.home.homeDirectory}/Library/Application Support/Zed"
+      "${config.home.homeDirectory}/.codex/worktrees"
+    ];
+  };
   modules.telegram-mcp = {
     enable = true;
     writeTools = [

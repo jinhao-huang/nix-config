@@ -164,6 +164,31 @@ the music root, and use the configured `nasHost` SSH alias for in-place NAS work
   with argument `acp` (after signing in to MiniMax Code) and enable the
   built-in **Pi** provider.
 
+## Spotlight exclusions
+
+`switch` synchronizes macOS Spotlight Search Privacy exclusions declared in
+[the macOS home profile](../profiles/home/darwin.nix) via
+[modules/spotlight](../modules/spotlight/default.nix). Missing directories are
+skipped until created, entries removed from Nix are removed automatically, and
+undeclared third-party or manual exclusions are preserved and reported. Go
+module storage stays outside `~/go` via XDG `GOPATH` (`~/.local/share/go`) in
+[common.nix](../profiles/home/common.nix). On existing machines with a legacy
+`~/go` directory, clear its read-only module cache after switching with
+`GOPATH=~/go go clean -modcache` and remove `~/go` once confirmed empty of
+custom files.
+
+If a future macOS release restricts `Metadata.framework` and `switch` prints a
+fallback warning, open Search Privacy manually and add the declared paths
+(press `Cmd+Shift+G` in the picker for hidden or `~/Library` paths):
+
+```sh
+open x-apple.systempreferences:com.apple.Spotlight-Settings.extension
+```
+
+Do not disable Spotlight globally (`mdutil -i off /`). Raycast file search and
+[mas-metadata-guard](../profiles/system/darwin/mas-apps/guard.nix) require
+Spotlight indexing on `/Applications` and personal directories.
+
 ## Maintenance and recovery
 
 For routine rebuilds and input updates, see [README.md](../README.md).

@@ -210,6 +210,7 @@
           };
           host-secrets = pkgs.callPackage ./packages/host-secrets/tests.nix { };
           sing-box-runtime = pkgs.callPackage ./modules/sing-box/tests.nix { };
+          spotlight-exclusions = pkgs.callPackage ./modules/spotlight/tests.nix { };
           ssh-authorized-keys = pkgs.callPackage ./modules/ssh/tests.nix { };
           ssh-reverse-tunnel = pkgs.callPackage ./modules/ssh-reverse-tunnel/tests.nix { };
         }
