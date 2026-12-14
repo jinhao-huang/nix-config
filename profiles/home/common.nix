@@ -28,11 +28,16 @@ in
       GO_TOOLCHAIN_DIR = host.goToolchainDir;
     };
   home.packages = [
+    pkgs.caladea
+    pkgs.carlito
     pkgs.curl
+    pkgs.d2
     pkgs.file
+    pkgs.graphviz
     pkgs.htop
     pkgs.jetbrains-mono
     pkgs.jq
+    pkgs.liberation_ttf
     pkgs.lsof
     pkgs.ncdu
     pkgs.nixd
@@ -40,11 +45,13 @@ in
     pkgs.openssh
     pnpm
     pnpm.nodejs-slim
+    pkgs.poppler-utils
     pkgs.rsync
     pkgs.rustup
     pkgs.source-han-sans
     pkgs.source-han-serif
     pkgs.unzip
+    pkgs.zip
   ];
 
   programs = {

@@ -90,6 +90,7 @@
       "google-chrome"
       "keka"
       "kid3"
+      "libreoffice"
       "jinhao-huang/tap/microsoft-office-slim"
       "obsidian"
       "omnigraffle"
